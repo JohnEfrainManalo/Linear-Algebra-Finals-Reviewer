@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Algebra Study Deck — Part 1 (Problems 6–8)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .slide-container {
+            display: none;
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .slide-container.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-box {
+            border: 2px solid #0284c7;
+            background-color: #f0f9ff;
+            border-radius: 0.75rem;
+            padding: 0.65rem 1.15rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #0c4a6e;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+        }
+        .conclusion-box {
+            border: 2px solid #1e3a8a;
+            background-color: #eff6ff;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #1e3a8a;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
+        }
+        .katex {
+            font-size: 1.04em;
+        }
+        @media print {
+            body {
+                background: white !important;
+                overflow: visible !important;
+            }
+            #top-nav, #bottom-controls, #overview-modal {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .slide-container {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 20px;
+                min-height: 92vh;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-nav" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="bg-sky-700 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">PART 1</span>
+            <h1 class="font-bold text-slate-800 text-sm sm:text-base truncate">Subspaces & Linear Combinations (Problems 6–8)</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="top-counter" class="hidden md:inline-block text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Slide 1 / 12</span>
+            <button onclick="toggleOverview()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>All Slides</span>
+            </button>
+            <button onclick="window.print()" class="hidden sm:flex px-3 py-1.5 text-sm font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg transition items-center gap-1.5" title="Print or Save as PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <nav id="course-nav" aria-label="Course sections" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-2 overflow-x-auto">
+        <div class="mx-auto flex min-w-max items-center gap-2 text-sm">
+            <a href="index.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Course home</a>
+            <a href="3_1_vectors_in_euclidean_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.1 Vectors</a>
+            <a href="3_2_vector_operations.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.2 Operations</a>
+            <a href="3_3_subspaces_and_vector_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.3 Spaces</a>
+            <a href="Linear Algebra Study Deck — Part 1 (Problems 6–8).html" aria-current="page" class="rounded-lg bg-sky-50 px-3 py-1.5 font-semibold text-sky-800">Deck 1</a>
+            <a href="Linear Algebra Study Deck — Part 2 (Problems 9–10).html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Deck 2</a>
+        </div>
+    </nav>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- SLIDE 1: Title Slide -->
+            <section class="slide-container active flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Title & Study Roadmap">
+                <div class="border-l-4 border-sky-700 pl-5 py-1">
+                    <p class="text-sky-700 font-semibold uppercase tracking-widest text-xs sm:text-sm mb-2">Linear Algebra Interactive Study Deck — Part 1</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">Subspace Proofs & Linear Combinations</h2>
+                    <p class="text-slate-500 text-base sm:text-lg mt-3">Beginner-Friendly Walkthroughs, Shortcuts, Practice Checks & Exam Traps (Problems 6–8)</p>
+                </div>
+
+                <div class="my-8 bg-slate-50 rounded-xl p-6 sm:p-8 border border-slate-200/90">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mb-5">3-Module Curriculum Overview</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl border-2 border-sky-600 shadow-sm">
+                            <span class="text-xs font-bold bg-sky-700 text-white px-2 py-0.5 rounded">MODULE 1 • PART 1</span>
+                            <div class="font-bold text-slate-900 text-lg mt-2">Subspace Proofs</div>
+                            <div class="text-xs text-slate-600 mt-1">Problems 6 & 7: The 3-Axiom Subspace Test, Span Shortcuts & Exam Traps</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border-2 border-indigo-600 shadow-sm">
+                            <span class="text-xs font-bold bg-indigo-600 text-white px-2 py-0.5 rounded">MODULE 2 • PART 1 & 2</span>
+                            <div class="font-bold text-slate-900 text-lg mt-2">Linear Combinations</div>
+                            <div class="text-xs text-slate-600 mt-1">Problem 8 (Part 1) & Problem 9 (Part 2): Augmented Matrices & Row Reduction</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 opacity-75">
+                            <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">MODULE 3 • COMING IN PART 2</span>
+                            <div class="font-bold text-slate-800 text-lg mt-2">Linear Independence</div>
+                            <div class="text-xs text-slate-500 mt-1">Problem 10: Homogeneous Systems, Pivots & Determinant Shortcuts</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Use Left/Right Arrow Keys or Buttons to Navigate</span>
+                    <span>Slide 1 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Module 1 Core Concepts & Intuition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 1: Subspace Intuition & Symbols">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Module 1: Subspace Proofs — Core Concepts</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">What Is a Subspace? (Plain-English Intuition)</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-4">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-sky-50/70 p-5 rounded-xl border border-sky-200">
+                            <div class="font-bold text-sky-950 text-lg mb-1">Plain-English Meaning</div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                Imagine $\mathbb{R}^3$ as all of 3D space. A <strong>subspace</strong> $W$ is a flat "slice" inside $\mathbb{R}^3$—such as a line or a plane—that passes straight through the origin $(0,0,0)$ and never lets you escape when you add vectors or stretch them.
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="font-bold text-slate-900 text-base">Symbol Decoder</div>
+                            <div>• $\mathbb{R}^3$: The set of all 3D vectors $(x, y, z)$ with real-number entries.</div>
+                            <div>• $W \subseteq \mathbb{R}^3$: $W$ is a subset contained inside $\mathbb{R}^3$.</div>
+                            <div>• $\mathbf{0} \in W$: The zero vector $(0, 0, 0)$ is a member of $W$.</div>
+                            <div>• $a, b, k \in \mathbb{R}$: Arbitrary real numbers (parameters and scalars).</div>
+                        </div>
+                    </div>
+
+                    <!-- Geometric SVG Diagram -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center shadow-sm">
+                        <svg viewBox="0 0 280 200" class="w-full max-w-[290px] h-auto">
+                            <defs>
+                                <marker id="sub-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+                                </marker>
+                            </defs>
+                            <!-- 3D Axes -->
+                            <line x1="140" y1="20" x2="140" y2="175" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="40" y1="125" x2="245" y2="125" stroke="#94a3b8" stroke-width="1.5"/>
+                            <line x1="185" y1="75" x2="85" y2="165" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Plane passing through origin -->
+                            <polygon points="65,95 195,65 225,140 95,170" fill="#e0f2fe" fill-opacity="0.75" stroke="#0284c7" stroke-width="2"/>
+                            <!-- Origin dot -->
+                            <circle cx="140" cy="125" r="4.5" fill="#0f172a"/>
+                            <text x="147" y="138" font-size="11" font-weight="bold" fill="#0f172a">0 = (0,0,0)</text>
+                            <!-- Vectors inside plane -->
+                            <line x1="140" y1="125" x2="185" y2="95" stroke="#0369a1" stroke-width="2.5" marker-end="url(#sub-arrow)"/>
+                            <text x="188" y="92" font-size="12" font-weight="bold" fill="#0369a1">u</text>
+                            <line x1="140" y1="125" x2="112" y2="145" stroke="#0369a1" stroke-width="2.5" marker-end="url(#sub-arrow)"/>
+                            <text x="98" y="152" font-size="12" font-weight="bold" fill="#0369a1">v</text>
+                        </svg>
+                        <div class="text-center mt-2">
+                            <div class="font-bold text-slate-900 text-sm">A Plane Through the Origin</div>
+                            <div class="text-xs text-slate-500">Sums ($\mathbf{u}+\mathbf{v}$) and multiples ($k\mathbf{u}$) stay inside $W$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 1: Subspace Proofs — Intuition & Symbols</span>
+                    <span>Slide 2 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Module 1 Step-by-Step Recipe -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Module 1: The 3-Axiom Subspace Recipe">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Module 1: Subspace Proofs — General Recipe</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">The 3-Axiom Subspace Test Recipe</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md">
+                        <p class="text-xs font-bold uppercase tracking-widest text-sky-300 mb-1">Subspace Theorem</p>
+                        <p class="text-base sm:text-lg font-medium leading-relaxed">
+                            To prove a subset $W \subseteq \mathbb{R}^n$ is a subspace, verify all <strong>three closure axioms</strong>:
+                        </p>
+                    </div>
+
+                    <div class="space-y-3.5">
+                        <div class="flex items-start gap-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-sm shrink-0">Axiom 1</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Zero Vector ($\mathbf{0} \in W$)</div>
+                                <div class="text-slate-700 text-sm sm:text-base mt-0.5">Set all free parameters to $0$ (or plug $(0,0,0)$ into the defining equation) to show the zero vector satisfies $W$'s rule.</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-sm shrink-0">Axiom 2</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Closed Under Vector Addition ($\mathbf{u} + \mathbf{v} \in W$)</div>
+                                <div class="text-slate-700 text-sm sm:text-base mt-0.5">Pick two <em>different</em> arbitrary vectors $\mathbf{u}, \mathbf{v} \in W$ (using subscripts like $a_1, b_1$ and $a_2, b_2$), add them, and regroup to match $W$'s exact template.</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-sky-700 text-white font-bold text-sm shrink-0">Axiom 3</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Closed Under Scalar Multiplication ($k\mathbf{u} \in W$)</div>
+                                <div class="text-slate-700 text-sm sm:text-base mt-0.5">Multiply an arbitrary $\mathbf{u} \in W$ by any scalar $k \in \mathbb{R}$ and show the scaled components still obey $W$'s exact form.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 1: Subspace Proofs — General Recipe</span>
+                    <span>Slide 3 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Problem 6 Walkthrough -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 6: Parametric Vector Subspace Proof">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 1 — Worksheet Problem 6 Walkthrough</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                        Let $W$ be the set of vectors of the form $\begin{bmatrix} 2a + b \\ a - 2b \\ 4b \end{bmatrix}$ where $a, b \in \mathbb{R}$. Show that $W$ is a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-3 space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Axiom 1 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 1: Zero Vector ($\mathbf{0} \in W$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> Test if $W$ passes through the origin by choosing $a = 0, b = 0$.</p>
+                            <div class="text-center bg-white p-2.5 rounded-lg border border-slate-200">
+                                $$\begin{bmatrix} 2(0) + 0 \\ 0 - 2(0) \\ 4(0) \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}$$
+                            </div>
+                            <div class="text-emerald-700 font-semibold">$\therefore \mathbf{0} \in W$ holds.</div>
+                        </div>
+
+                        <!-- Axiom 2 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 2: Addition ($\mathbf{u} + \mathbf{v} \in W$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> Regroup $a$'s and $b$'s to show the sum fits the template.</p>
+                            <div class="text-center bg-white p-2 rounded-lg border border-slate-200 text-xs">
+                                $$\begin{bmatrix} 2a_1 + b_1 \\ a_1 - 2b_1 \\ 4b_1 \end{bmatrix} + \begin{bmatrix} 2a_2 + b_2 \\ a_2 - 2b_2 \\ 4b_2 \end{bmatrix} = \begin{bmatrix} 2(a_1+a_2) + (b_1+b_2) \\ (a_1+a_2) - 2(b_1+b_2) \\ 4(b_1+b_2) \end{bmatrix}$$
+                            </div>
+                            <div class="text-xs text-slate-700">Set $a = a_1+a_2 \in \mathbb{R}$, $b = b_1+b_2 \in \mathbb{R} \implies \mathbf{u} + \mathbf{v} \in W$.</div>
+                        </div>
+
+                        <!-- Axiom 3 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 3: Scalar Mult. ($k\mathbf{u} \in W$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> Distribute $k \in \mathbb{R}$ and factor out $2$, $-2$, and $4$.</p>
+                            <div class="text-center bg-white p-2 rounded-lg border border-slate-200 text-xs">
+                                $$k\begin{bmatrix} 2a_1 + b_1 \\ a_1 - 2b_1 \\ 4b_1 \end{bmatrix} = \begin{bmatrix} 2(ka_1) + (kb_1) \\ (ka_1) - 2(kb_1) \\ 4(kb_1) \end{bmatrix}$$
+                            </div>
+                            <div class="text-xs text-slate-700">Set $a = ka_1 \in \mathbb{R}$, $b = kb_1 \in \mathbb{R} \implies k\mathbf{u} \in W$.</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="conclusion-box text-sm sm:text-base">
+                            Final Answer: All three axioms hold, so $W$ is a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 1: Subspace Proofs — Problem 6</span>
+                    <span>Slide 4 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Problem 7 Walkthrough -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 7: Equation-Defined Subspace Proof">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 1 — Worksheet Problem 7 Walkthrough</span>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded">Equation-Based Set</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                        Let $H$ be the set of vectors $(a, b, c)$ where $c = 2a - b$. Show that $H$ is a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-3 space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Axiom 1 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 1: Zero Vector ($\mathbf{0} \in H$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> A vector belongs to $H$ iff its 3rd entry equals $2(\text{1st}) - (\text{2nd})$.</p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1">
+                                <div>Test $(0, 0, 0)$:</div>
+                                <div>$c = 2(0) - 0 = 0 \quad \checkmark$</div>
+                            </div>
+                            <div class="text-emerald-700 font-semibold">$\therefore \mathbf{0} \in H$ holds.</div>
+                        </div>
+
+                        <!-- Axiom 2 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 2: Addition ($\mathbf{u} + \mathbf{v} \in H$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> Assume $c_1 = 2a_1 - b_1$ and $c_2 = 2a_2 - b_2$, then test $\mathbf{u} + \mathbf{v}$.</p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1 text-xs">
+                                <div>$\mathbf{u} + \mathbf{v} = (a_1+a_2,\; b_1+b_2,\; c_1+c_2)$</div>
+                                <div>$c_1 + c_2 = (2a_1 - b_1) + (2a_2 - b_2)$</div>
+                                <div class="font-bold text-sky-900">$= 2(a_1 + a_2) - (b_1 + b_2) \quad \checkmark$</div>
+                            </div>
+                            <div class="text-xs text-slate-700">The 3rd entry matches $2a - b \implies \mathbf{u} + \mathbf{v} \in H$.</div>
+                        </div>
+
+                        <!-- Axiom 3 -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-800">Axiom 3: Scalar Mult. ($k\mathbf{u} \in H$)</div>
+                            <p class="text-slate-600 text-xs"><em>Why:</em> Multiply $\mathbf{u}$ by $k \in \mathbb{R}$ and verify $kc_1 = 2(ka_1) - (kb_1)$.</p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-1 text-xs">
+                                <div>$k\mathbf{u} = (ka_1,\; kb_1,\; kc_1)$</div>
+                                <div>$kc_1 = k(2a_1 - b_1)$</div>
+                                <div class="font-bold text-sky-900">$= 2(ka_1) - (kb_1) \quad \checkmark$</div>
+                            </div>
+                            <div class="text-xs text-slate-700">The rule still holds $\implies k\mathbf{u} \in H$.</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="conclusion-box text-sm sm:text-base">
+                            Final Answer: All three axioms hold, so $H$ is a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 1: Subspace Proofs — Problem 7</span>
+                    <span>Slide 5 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Module 1 Shortcuts, Practice Check & Exam Traps -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 1: Span Shortcut, Practice & Traps">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Module 1: Mastery & Exam Prep</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Span Shortcut, Quick Check & Exam Traps</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Shortcut -->
+                    <div class="bg-sky-50/70 p-5 rounded-xl border border-sky-200 space-y-2.5 text-sm">
+                        <div class="inline-block bg-sky-700 text-white text-xs font-bold px-2.5 py-0.5 rounded uppercase">Faster Shortcut: Rewrite as a Span</div>
+                        <p class="text-slate-700">A theorem states that <strong>the span of any set of vectors in $\mathbb{R}^n$ is automatically a subspace</strong>! Split parameters into separate vectors:</p>
+                        <div class="bg-white p-3 rounded-lg border border-sky-200 text-xs space-y-1.5">
+                            <div><strong>Problem 6:</strong> $\begin{bmatrix} 2a+b \\ a-2b \\ 4b \end{bmatrix} = a\begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix} + b\begin{bmatrix} 1 \\ -2 \\ 4 \end{bmatrix} \implies W = \text{span}\left\{\begin{bmatrix}2\\1\\0\end{bmatrix}, \begin{bmatrix}1\\-2\\4\end{bmatrix}\right\}$</div>
+                            <div><strong>Problem 7:</strong> $(a, b, 2a-b) = a(1,0,2) + b(0,1,-1) \implies H = \text{span}\{(1,0,2), (0,1,-1)\}$</div>
+                        </div>
+                    </div>
+
+                    <!-- Practice Check & Traps -->
+                    <div class="space-y-4">
+                        <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-1.5 text-sm">
+                            <div class="font-bold text-emerald-950">Quick Practice Check</div>
+                            <p class="text-slate-800">Is $S = \{(a, b, 2a - b + 3) \mid a, b \in \mathbb{R}\}$ a subspace of $\mathbb{R}^3$?</p>
+                            <p class="text-xs text-emerald-900 bg-white p-2.5 rounded border border-emerald-200">
+                                <strong>Answer: No!</strong> When $a=0, b=0$, we get $(0, 0, 3) \neq (0, 0, 0)$, so $\mathbf{0} \notin S$ (fails Axiom 1).
+                            </p>
+                        </div>
+
+                        <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 space-y-1.5 text-xs sm:text-sm">
+                            <div class="font-bold text-rose-900">Common Exam Traps</div>
+                            <div><strong>1. Reusing letters in Axiom 2:</strong> Never add $\mathbf{u} = (2a+b, \dots)$ to itself! Always use distinct indices ($a_1, b_1$ and $a_2, b_2$).</div>
+                            <div><strong>2. Testing with numbers:</strong> Proving a set <em>is</em> a subspace requires general symbols ($a_1, b_1$), not specific numbers like $a=1, b=2$.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 1: Subspace Proofs — Shortcuts & Exam Traps</span>
+                    <span>Slide 6 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Module 2 Core Concepts & Intuition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 2: Linear Combinations Intuition">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2: Linear Combinations — Core Concepts</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">What Is a Linear Combination?</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 sm:p-6">
+                        <div class="font-bold text-indigo-950 text-lg mb-1">Plain-English Meaning</div>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            Think of vectors $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ as <strong>ingredients</strong> and scalars $x, y, z$ as <strong>recipe weights</strong>. A target vector $\mathbf{b}$ is a <em>linear combination</em> of those vectors if you can scale each ingredient and add them together to hit $\mathbf{b}$:
+                        </p>
+                        <div class="text-xl sm:text-2xl font-bold text-indigo-950 text-center pt-3">
+                            $$x\mathbf{v}_1 + y\mathbf{v}_2 + z\mathbf{v}_3 = \mathbf{b}$$
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                            <div class="font-bold text-slate-900 text-base">Symbol Decoder</div>
+                            <div>• $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$: Given building-block vectors.</div>
+                            <div>• $\mathbf{b}$: Target vector we want to reach.</div>
+                            <div>• $x, y, z \in \mathbb{R}$: Unknown scalar weights to solve for.</div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5">
+                            <div class="font-bold text-slate-900 text-base">Augmented Matrix $[A \mid \mathbf{b}]$</div>
+                            <div>• Place $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ as the <strong>columns</strong> on the left.</div>
+                            <div>• Place the target $\mathbf{b}$ as the rightmost column after the vertical bar.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Intuition & Symbols</span>
+                    <span>Slide 7 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Module 2 Step-by-Step Recipe -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Module 2: Linear Combination Recipe">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2: Linear Combinations — General Recipe</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">4-Step Recipe to Test a Linear Combination</h2>
+                </div>
+
+                <div class="my-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Build the Vector Equation</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Write $x\mathbf{v}_1 + y\mathbf{v}_2 + z\mathbf{v}_3 = \mathbf{b}$ and match components to form a system of linear equations.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">2</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Form the Augmented Matrix</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Stack $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ vertically as columns and append $\mathbf{b}$ on the right: $[\mathbf{v}_1 \;\; \mathbf{v}_2 \;\; \mathbf{v}_3 \mid \mathbf{b}]$.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Row Reduce to Echelon Form</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Use elementary row operations to create zeros below the main diagonal (staircase form).
+                        </p>
+                    </div>
+
+                    <div class="bg-indigo-50/70 p-5 rounded-xl border border-indigo-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-700 text-white font-bold text-sm flex items-center justify-center">4</span>
+                            <h3 class="font-bold text-indigo-950 text-lg">Check Consistency & Solve</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            If a row reads $[0 \;\; 0 \;\; 0 \mid \text{nonzero}]$, the answer is <strong>No</strong>. Otherwise, back-substitute to find $x, y, z$!
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — General Recipe</span>
+                    <span>Slide 8 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Problem 8 Walkthrough (Part A: Setup & Row Reduction) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 8 (Part A): Setup & Row Reduction">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2 — Worksheet Problem 8 (Part 1 of 2)</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                        Is $\mathbf{b} = (5, 8, 7)$ a linear combination of $\mathbf{v}_1 = (1, 2, 0)$, $\mathbf{v}_2 = (2, 1, 3)$, and $\mathbf{v}_3 = (0, 2, 1)$?
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-3 items-stretch">
+                    <!-- Step 1 & 2 (5 cols) -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1 & 2: System & Augmented Matrix</div>
+                        <p class="text-xs text-slate-600"><em>Why:</em> Each vector becomes a column of coefficients multiplying $x, y, z$.</p>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1">
+                            <div>$x + 2y + 0z = 5$</div>
+                            <div>$2x + y + 2z = 8$</div>
+                            <div>$0x + 3y + z = 7$</div>
+                        </div>
+                        <div class="text-center bg-white p-3 rounded-lg border border-slate-200">
+                            $$\left[\begin{array}{ccc|c} 1 & 2 & 0 & 5 \\ 2 & 1 & 2 & 8 \\ 0 & 3 & 1 & 7 \end{array}\right]$$
+                        </div>
+                    </div>
+
+                    <!-- Step 3 (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 3: Row Reduction to Echelon Form</div>
+                        <div class="space-y-2.5">
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="text-xs text-slate-700">
+                                    <strong>Op 1: $R_2 \to R_2 - 2R_1$</strong><br>
+                                    <em>Why:</em> Clear the $2$ below the top-left pivot $1$.
+                                </div>
+                                <div>$$\left[\begin{array}{ccc|c} 1 & 2 & 0 & 5 \\ 0 & -3 & 2 & -2 \\ 0 & 3 & 1 & 7 \end{array}\right]$$</div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-lg border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="text-xs text-slate-700">
+                                    <strong>Op 2: $R_3 \to R_3 + R_2$</strong><br>
+                                    <em>Why:</em> Clear the $3$ below the second pivot $-3$.
+                                </div>
+                                <div>$$\left[\begin{array}{ccc|c} 1 & 2 & 0 & 5 \\ 0 & -3 & 2 & -2 \\ 0 & 0 & 3 & 5 \end{array}\right]$$</div>
+                            </div>
+                        </div>
+                        <div class="text-xs font-semibold text-emerald-700">
+                            ✓ No contradictory row $[0 \;\; 0 \;\; 0 \mid \text{nonzero}]$ appears, so the system is consistent!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Problem 8 (Row Reduction)</span>
+                    <span>Slide 9 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Problem 8 Walkthrough (Part B: Back-Substitution & Verification) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 8 (Part B): Back-Substitution & Check">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2 — Worksheet Problem 8 (Part 2 of 2)</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Problem 8: Back-Substitution & Verification</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Step 4: Back-Substitution -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2.5 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 4: Back-Substitute From Bottom Up</div>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2">
+                            <div><strong>Row 3 ($3z = 5$):</strong> &nbsp;$z = \dfrac{5}{3}$</div>
+                            <div><strong>Row 2 ($-3y + 2z = -2$):</strong><br>
+                                $-3y + 2\!\left(\dfrac{5}{3}\right) = -2 \implies -3y = -\dfrac{16}{3} \implies y = \dfrac{16}{9}$
+                            </div>
+                            <div><strong>Row 1 ($x + 2y = 5$):</strong><br>
+                                $x + 2\!\left(\dfrac{16}{9}\right) = 5 \implies x = \dfrac{45}{9} - \dfrac{32}{9} \implies x = \dfrac{13}{9}$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Verification & Final Answer -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 text-sm">
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 5: Verify by Plugging Back In</div>
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1.5">
+                                <div>$\dfrac{13}{9}(1, 2, 0) + \dfrac{16}{9}(2, 1, 3) + \dfrac{5}{3}(0, 2, 1)$</div>
+                                <div>$= \left(\dfrac{13+32}{9},\; \dfrac{26+16+30}{9},\; \dfrac{48+15}{9}\right)$</div>
+                                <div class="font-bold text-emerald-800">$= \left(\dfrac{45}{9},\; \dfrac{72}{9},\; \dfrac{63}{9}\right) = (5, 8, 7) \quad \checkmark$</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="answer-box text-sm sm:text-base w-full text-center">
+                                Yes: $(5,8,7) = \frac{13}{9}\mathbf{v}_1 + \frac{16}{9}\mathbf{v}_2 + \frac{5}{3}\mathbf{v}_3$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Problem 8 (Solution)</span>
+                    <span>Slide 10 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Module 2 Shortcuts, Practice Check & Exam Traps -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 2: Determinant Shortcut & Traps">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2: Mastery & Exam Prep</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Determinant Shortcut, Practice Check & Traps</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Shortcut -->
+                    <div class="bg-indigo-50/70 p-5 rounded-xl border border-indigo-200 space-y-2.5 text-sm">
+                        <div class="inline-block bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded uppercase">Square-System Shortcut: $\det(A) \neq 0$</div>
+                        <p class="text-slate-700">When you have <strong>3 vectors in $\mathbb{R}^3$</strong>, if the coefficient matrix $A$ has $\det(A) \neq 0$, then <strong>every</strong> vector $\mathbf{b} \in \mathbb{R}^3$ is guaranteed to be a unique linear combination!</p>
+                        <div class="bg-white p-3 rounded-lg border border-indigo-200 text-xs space-y-1">
+                            <div>In Problem 8, $A = \begin{bmatrix} 1 & 2 & 0 \\ 2 & 1 & 2 \\ 0 & 3 & 1 \end{bmatrix}$:</div>
+                            <div>$\det(A) = 1(1 - 6) - 2(2 - 0) + 0 = -5 - 4 = -9 \neq 0$</div>
+                            <div class="text-indigo-900 font-semibold">$\implies$ Automatically guaranteed "Yes" before row reducing!</div>
+                        </div>
+                    </div>
+
+                    <!-- Practice Check & Traps -->
+                    <div class="space-y-4">
+                        <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-1.5 text-sm">
+                            <div class="font-bold text-emerald-950">Quick Practice Check</div>
+                            <p class="text-slate-800">Is $\mathbf{b} = (2, 3, 5)$ a linear combination of $\mathbf{v}_1 = (1, 0, 0)$ and $\mathbf{v}_2 = (0, 1, 0)$?</p>
+                            <p class="text-xs text-emerald-900 bg-white p-2.5 rounded border border-emerald-200">
+                                <strong>Answer: No!</strong> Any combination $x(1,0,0) + y(0,1,0) = (x, y, 0)$ always has $0$ as its 3rd coordinate and can never reach $5$.
+                            </p>
+                        </div>
+
+                        <div class="bg-rose-50/70 p-4 rounded-xl border border-rose-200 space-y-1.5 text-xs sm:text-sm">
+                            <div class="font-bold text-rose-900">Common Exam Traps</div>
+                            <div><strong>1. Writing vectors as rows instead of columns:</strong> Always stack each vector vertically as a <em>column</em> in $[A \mid \mathbf{b}]$.</div>
+                            <div><strong>2. Forgetting to update the right-hand side:</strong> Every row operation ($R_2 \to R_2 - 2R_1$) must also be applied to the $\mathbf{b}$ column!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Shortcuts & Exam Traps</span>
+                    <span>Slide 11 of 12</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: End of Part 1 Summary & Part 2 Preview -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="End of Part 1 & Part 2 Preview">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Checkpoint</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">End of Part 1 — Ready for Part 2!</h2>
+                </div>
+
+                <div class="my-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6 space-y-3">
+                        <div class="inline-block bg-emerald-700 text-white text-xs font-bold px-3 py-1 rounded uppercase">Completed in Part 1 (Slides 1–12)</div>
+                        <ul class="space-y-2 text-sm sm:text-base text-slate-800">
+                            <li>✓ <strong>Module 1:</strong> Subspace Intuition, 3-Axiom Recipe & Span Shortcut</li>
+                            <li>✓ <strong>Problem 6:</strong> Parametric Subspace Proof in $\mathbb{R}^3$</li>
+                            <li>✓ <strong>Problem 7:</strong> Equation-Defined Subspace Proof ($c = 2a - b$)</li>
+                            <li>✓ <strong>Module 2 (Part A):</strong> Linear Combinations & Problem 8 Walkthrough</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-3">
+                        <div class="inline-block bg-slate-800 text-white text-xs font-bold px-3 py-1 rounded uppercase">Up Next in Part 2</div>
+                        <ul class="space-y-2 text-sm sm:text-base text-slate-700">
+                            <li>→ <strong>Module 2 (Part B):</strong> Problem 9 Walkthrough (Row Swaps & Back-Substitution)</li>
+                            <li>→ <strong>Module 3:</strong> Linear Independence Intuition, Homogeneous Systems & Pivot Rules</li>
+                            <li>→ <strong>Problem 10:</strong> Step-by-Step RREF & Determinant Verification ($\det A = 13 \neq 0$)</li>
+                            <li>→ <strong>Final Review:</strong> Linear Independence Practice Checks & Exam Traps</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Ask for "Part 2" whenever you're ready to continue!</span>
+                    <span>Slide 12 of 12</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <footer id="bottom-controls" class="bg-white border-t border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky bottom-0 z-30">
+        <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Progress Indicator -->
+        <div class="flex flex-col items-center gap-1.5 w-1/2 max-w-xs">
+            <div class="text-xs font-semibold text-slate-600" id="slide-counter">Slide 1 / 12</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-sky-700 h-full transition-all duration-300" style="width: 8.33%"></div>
+            </div>
+        </div>
+
+        <button id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-sm">
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </footer>
+
+    <!-- Slide Overview / Jump Modal -->
+    <div id="overview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Jump to Slide</h3>
+                <button onclick="toggleOverview()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="overview-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            buildOverviewGrid();
+            updateUI();
+        });
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            updateUI();
+        }
+
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+        }
+
+        function updateUI() {
+            const label = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('slide-counter').textContent = label;
+            const topCounter = document.getElementById('top-counter');
+            if (topCounter) topCounter.textContent = label;
+
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            document.querySelectorAll('.overview-item').forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.classList.add('border-sky-700', 'bg-sky-50', 'text-sky-950');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-sky-700', 'bg-sky-50', 'text-sky-950');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overview-grid');
+            grid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+                const btn = document.createElement('button');
+                btn.className = 'overview-item text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">${idx + 1}</span>
+                    <span class="text-sm font-semibold leading-snug">${title}</span>
+                `;
+                btn.onclick = () => {
+                    showSlide(idx);
+                    toggleOverview();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overview-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('overview-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>

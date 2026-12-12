@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Algebra Study Deck — Part 2 (Problems 9–10)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .slide-container {
+            display: none;
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .slide-container.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-box {
+            border: 2px solid #0284c7;
+            background-color: #f0f9ff;
+            border-radius: 0.75rem;
+            padding: 0.65rem 1.15rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #0c4a6e;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+        }
+        .conclusion-box {
+            border: 2px solid #065f46;
+            background-color: #ecfdf5;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #064e3b;
+            box-shadow: 0 2px 6px rgba(6, 95, 70, 0.08);
+        }
+        .katex {
+            font-size: 1.04em;
+        }
+        @media print {
+            body {
+                background: white !important;
+                overflow: visible !important;
+            }
+            #top-nav, #bottom-controls, #overview-modal {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .slide-container {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 20px;
+                min-height: 92vh;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-nav" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">PART 2</span>
+            <h1 class="font-bold text-slate-800 text-sm sm:text-base truncate">Linear Combinations & Linear Independence (Problems 9–10)</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="top-counter" class="hidden md:inline-block text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Slide 1 / 10</span>
+            <button onclick="toggleOverview()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>All Slides</span>
+            </button>
+            <button onclick="window.print()" class="hidden sm:flex px-3 py-1.5 text-sm font-medium text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition items-center gap-1.5" title="Print or Save as PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <nav id="course-nav" aria-label="Course sections" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-2 overflow-x-auto">
+        <div class="mx-auto flex min-w-max items-center gap-2 text-sm">
+            <a href="index.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Course home</a>
+            <a href="3_1_vectors_in_euclidean_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.1 Vectors</a>
+            <a href="3_2_vector_operations.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.2 Operations</a>
+            <a href="3_3_subspaces_and_vector_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.3 Spaces</a>
+            <a href="Linear Algebra Study Deck — Part 1 (Problems 6–8).html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Deck 1</a>
+            <a href="Linear Algebra Study Deck — Part 2 (Problems 9–10).html" aria-current="page" class="rounded-lg bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800">Deck 2</a>
+        </div>
+    </nav>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- SLIDE 1: Title Slide (Part 2) -->
+            <section class="slide-container active flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Title & Part 2 Roadmap">
+                <div class="border-l-4 border-emerald-700 pl-5 py-1">
+                    <p class="text-emerald-700 font-semibold uppercase tracking-widest text-xs sm:text-sm mb-2">Linear Algebra Interactive Study Deck — Part 2</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">Linear Combinations & Linear Independence</h2>
+                    <p class="text-slate-500 text-base sm:text-lg mt-3">Completing Module 2 (Problem 9) & Mastering Module 3 (Problem 10)</p>
+                </div>
+
+                <div class="my-8 bg-slate-50 rounded-xl p-6 sm:p-8 border border-slate-200/90">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mb-5">3-Module Curriculum Progress</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 opacity-75">
+                            <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">MODULE 1 • COMPLETED</span>
+                            <div class="font-bold text-slate-800 text-lg mt-2">Subspace Proofs</div>
+                            <div class="text-xs text-slate-500 mt-1">Problems 6 & 7: Covered in Part 1</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border-2 border-indigo-600 shadow-sm">
+                            <span class="text-xs font-bold bg-indigo-600 text-white px-2 py-0.5 rounded">MODULE 2 • PART 2</span>
+                            <div class="font-bold text-slate-900 text-lg mt-2">Linear Combinations</div>
+                            <div class="text-xs text-slate-600 mt-1">Problem 9 Walkthrough: Row Swapping for Easier Pivots & Back-Substitution</div>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border-2 border-emerald-600 shadow-sm">
+                            <span class="text-xs font-bold bg-emerald-700 text-white px-2 py-0.5 rounded">MODULE 3 • PART 2</span>
+                            <div class="font-bold text-slate-900 text-lg mt-2">Linear Independence</div>
+                            <div class="text-xs text-slate-600 mt-1">Problem 10: Intuition, Homogeneous Systems, Determinant Shortcuts & Traps</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Use Left/Right Arrow Keys or Buttons to Navigate</span>
+                    <span>Slide 1 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Problem 9 Walkthrough (Part A: Setup & Row Reduction) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 9 (Part A): Setup & Row Reduction">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2 — Worksheet Problem 9 (Part 1 of 2)</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                        Is $\mathbf{b} = (7, 5, 9)$ a linear combination of $\mathbf{v}_1 = (2, 1, 1)$, $\mathbf{v}_2 = (1, 0, 2)$, and $\mathbf{v}_3 = (0, 2, 1)$?
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-3 items-stretch">
+                    <!-- Step 1 & 2 (5 cols) -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 1 & 2: System & Augmented Matrix</div>
+                        <p class="text-xs text-slate-600"><em>Why:</em> Express $x\mathbf{v}_1 + y\mathbf{v}_2 + z\mathbf{v}_3 = \mathbf{b}$ as columns in $[A \mid \mathbf{b}]$.</p>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1">
+                            <div>$2x + y + 0z = 7$</div>
+                            <div>$x + 0y + 2z = 5$</div>
+                            <div>$x + 2y + z = 9$</div>
+                        </div>
+                        <div class="text-center bg-white p-3 rounded-lg border border-slate-200">
+                            $$\left[\begin{array}{ccc|c} 2 & 1 & 0 & 7 \\ 1 & 0 & 2 & 5 \\ 1 & 2 & 1 & 9 \end{array}\right]$$
+                        </div>
+                    </div>
+
+                    <!-- Step 3 (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2.5 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 3: Smart Row Reduction</div>
+                        <div class="space-y-2">
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="text-xs text-slate-700">
+                                    <strong>Op 1: $R_1 \leftrightarrow R_2$</strong><br>
+                                    <em>Why:</em> Put a $1$ in the top-left pivot to avoid fractions!
+                                </div>
+                                <div>$$\left[\begin{array}{ccc|c} 1 & 0 & 2 & 5 \\ 2 & 1 & 0 & 7 \\ 1 & 2 & 1 & 9 \end{array}\right]$$</div>
+                            </div>
+
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="text-xs text-slate-700">
+                                    <strong>Op 2: $R_2 \to R_2 - 2R_1$, $R_3 \to R_3 - R_1$</strong><br>
+                                    <em>Why:</em> Clear the $2$ and $1$ below the first pivot.
+                                </div>
+                                <div>$$\left[\begin{array}{ccc|c} 1 & 0 & 2 & 5 \\ 0 & 1 & -4 & -3 \\ 0 & 2 & -1 & 4 \end{array}\right]$$</div>
+                            </div>
+
+                            <div class="bg-white p-2.5 rounded-lg border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="text-xs text-slate-700">
+                                    <strong>Op 3: $R_3 \to R_3 - 2R_2$</strong><br>
+                                    <em>Why:</em> Clear the $2$ below the second pivot $1$.
+                                </div>
+                                <div>$$\left[\begin{array}{ccc|c} 1 & 0 & 2 & 5 \\ 0 & 1 & -4 & -3 \\ 0 & 0 & 7 & 10 \end{array}\right]$$</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Problem 9 (Row Reduction)</span>
+                    <span>Slide 2 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Problem 9 Walkthrough (Part B: Back-Substitution & Verification) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 9 (Part B): Back-Substitution & Check">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Module 2 — Worksheet Problem 9 (Part 2 of 2)</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Problem 9: Back-Substitution & Verification</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Step 4: Back-Substitution -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2.5 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Step 4: Back-Substitute From Bottom Up</div>
+                        <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-2.5">
+                            <div><strong>Row 3 ($7z = 10$):</strong> &nbsp;$z = \dfrac{10}{7}$</div>
+                            <div><strong>Row 2 ($y - 4z = -3$):</strong><br>
+                                $y = -3 + 4\!\left(\dfrac{10}{7}\right) = -\dfrac{21}{7} + \dfrac{40}{7} \implies y = \dfrac{19}{7}$
+                            </div>
+                            <div><strong>Row 1 ($x + 2z = 5$):</strong><br>
+                                $x = 5 - 2\!\left(\dfrac{10}{7}\right) = \dfrac{35}{7} - \dfrac{20}{7} \implies x = \dfrac{15}{7}$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Verification & Final Answer -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 text-sm">
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 5: Verify Each Component</div>
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1.5">
+                                <div>• <strong>1st entry:</strong> $2\!\left(\dfrac{15}{7}\right) + \dfrac{19}{7} = \dfrac{30+19}{7} = \dfrac{49}{7} = 7 \quad \checkmark$</div>
+                                <div>• <strong>2nd entry:</strong> $\dfrac{15}{7} + 2\!\left(\dfrac{10}{7}\right) = \dfrac{15+20}{7} = \dfrac{35}{7} = 5 \quad \checkmark$</div>
+                                <div>• <strong>3rd entry:</strong> $\dfrac{15}{7} + 2\!\left(\dfrac{19}{7}\right) + \dfrac{10}{7} = \dfrac{63}{7} = 9 \quad \checkmark$</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="answer-box text-sm sm:text-base w-full text-center">
+                                Yes: $(7,5,9) = \frac{15}{7}\mathbf{v}_1 + \frac{19}{7}\mathbf{v}_2 + \frac{10}{7}\mathbf{v}_3$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 2: Linear Combinations — Problem 9 (Solution)</span>
+                    <span>Slide 3 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Module 3 Core Concepts & Intuition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 3: Linear Independence Intuition">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3: Linear Independence — Core Concepts</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">What Is Linear Independence?</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-4">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-emerald-50/70 p-5 rounded-xl border border-emerald-200">
+                            <div class="font-bold text-emerald-950 text-lg mb-1">Plain-English Meaning</div>
+                            <p class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                                A set of vectors is <strong>linearly independent</strong> if <em>none of the vectors is redundant</em>—meaning no vector can be built out of the others. Every vector points in a genuinely new direction!
+                            </p>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm">
+                            <div class="font-bold text-slate-900 text-base">Formal Equation & Symbol Decoder</div>
+                            <div class="text-center font-bold text-base text-emerald-950 py-1">
+                                $$c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}$$
+                            </div>
+                            <div>• $c_1, c_2, c_3 \in \mathbb{R}$: Scalar weights in the <strong>homogeneous</strong> equation (equal to $\mathbf{0}$).</div>
+                            <div>• <strong>Trivial Solution ($c_1 = c_2 = c_3 = 0$):</strong> If this is the <em>only</em> solution, the set is <strong>linearly independent</strong>.</div>
+                            <div>• <strong>Non-Trivial Solution:</strong> If any $c_i \neq 0$ works, the set is <strong>linearly dependent</strong>.</div>
+                        </div>
+                    </div>
+
+                    <!-- Geometric SVG Comparison -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center shadow-sm">
+                        <svg viewBox="0 0 280 200" class="w-full max-w-[290px] h-auto">
+                            <defs>
+                                <marker id="ind-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                                </marker>
+                                <marker id="ind-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                                </marker>
+                            </defs>
+                            <!-- Left half: Independent -->
+                            <text x="22" y="22" font-size="11" font-weight="bold" fill="#065f46">Independent (New Dirs)</text>
+                            <circle cx="50" cy="145" r="3.5" fill="#0f172a"/>
+                            <line x1="50" y1="145" x2="115" y2="145" stroke="#059669" stroke-width="2.5" marker-end="url(#ind-green)"/>
+                            <line x1="50" y1="145" x2="50" y2="70" stroke="#059669" stroke-width="2.5" marker-end="url(#ind-green)"/>
+                            <line x1="50" y1="145" x2="95" y2="90" stroke="#059669" stroke-width="2.5" marker-end="url(#ind-green)"/>
+                            <!-- Divider -->
+                            <line x1="142" y1="15" x2="142" y2="185" stroke="#cbd5e1" stroke-dasharray="4,4"/>
+                            <!-- Right half: Dependent -->
+                            <text x="155" y="22" font-size="11" font-weight="bold" fill="#9f1239">Dependent (Collinear)</text>
+                            <circle cx="170" cy="145" r="3.5" fill="#0f172a"/>
+                            <line x1="170" y1="145" x2="210" y2="105" stroke="#e11d48" stroke-width="2.5" marker-end="url(#ind-rose)"/>
+                            <line x1="170" y1="145" x2="250" y2="65" stroke="#e11d48" stroke-width="2" stroke-dasharray="3,2" marker-end="url(#ind-rose)"/>
+                            <text x="215" y="112" font-size="10" font-weight="bold" fill="#9f1239">v₂ = 2v₁</text>
+                        </svg>
+                        <div class="text-center mt-2">
+                            <div class="font-bold text-slate-900 text-sm">Geometric Test</div>
+                            <div class="text-xs text-slate-500">3 vectors in $\mathbb{R}^3$ are independent iff they do not lie on the same plane</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — Intuition & Symbols</span>
+                    <span>Slide 4 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Module 3 Step-by-Step Recipe -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Module 3: Linear Independence Recipe">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3: Linear Independence — General Recipe</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">4-Step Recipe to Test Linear Independence</h2>
+                </div>
+
+                <div class="my-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-bold text-sm flex items-center justify-center">1</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Set Up Homogeneous Equation</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Write $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots + c_k\mathbf{v}_k = \mathbf{0}$ and expand component-by-component.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-bold text-sm flex items-center justify-center">2</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Build Coefficient Matrix $A$</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Place $\mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_k$ as the <strong>columns</strong> of $A$. (Since the right side is all zeros, it stays zero during row operations.)
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-700 text-white font-bold text-sm flex items-center justify-center">3</span>
+                            <h3 class="font-bold text-slate-900 text-lg">Row Reduce $A$ to Echelon Form</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Use elementary row operations to locate the leading pivot in every non-zero row.
+                        </p>
+                    </div>
+
+                    <div class="bg-emerald-50/70 p-5 rounded-xl border border-emerald-200 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-emerald-800 text-white font-bold text-sm flex items-center justify-center">4</span>
+                            <h3 class="font-bold text-emerald-950 text-lg">Count Pivots vs. Columns</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Pivot in every column</strong> $\implies$ no free variables $\implies c_i = 0$ only (<strong>Independent</strong>). Any column without a pivot $\implies$ <strong>Dependent</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — General Recipe</span>
+                    <span>Slide 5 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Problem 10 Walkthrough (Part A: Setup & Row Reduction) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 10 (Part A): Setup & Row Reduction">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3 — Worksheet Problem 10 (Part 1 of 2)</span>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                        Is set $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ linearly independent, where $\mathbf{v}_1 = (2, 1, 0)$, $\mathbf{v}_2 = (0, 2, 1)$, and $\mathbf{v}_3 = (1, 0, 3)$?
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-3 items-stretch">
+                    <!-- Step 1 & 2 (5 cols) -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Step 1 & 2: Homogeneous Matrix $A$</div>
+                        <p class="text-xs text-slate-600"><em>Why:</em> Solve $c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3 = \mathbf{0}$ by putting each vector in a column.</p>
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1">
+                            <div>$2c_1 + 0c_2 + 1c_3 = 0$</div>
+                            <div>$1c_1 + 2c_2 + 0c_3 = 0$</div>
+                            <div>$0c_1 + 1c_2 + 3c_3 = 0$</div>
+                        </div>
+                        <div class="text-center bg-white p-3 rounded-lg border border-slate-200">
+                            $$A = \begin{bmatrix} 2 & 0 & 1 \\ 1 & 2 & 0 \\ 0 & 1 & 3 \end{bmatrix}$$
+                        </div>
+                    </div>
+
+                    <!-- Step 3 (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Step 3: Row Reduce $A$ to Echelon Form</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+                                <div class="font-bold text-slate-800 mb-1">1. Swap $R_1 \leftrightarrow R_2$</div>
+                                <div class="text-slate-500 mb-1">Get a leading $1$ in top-left.</div>
+                                $$\begin{bmatrix} 1 & 2 & 0 \\ 2 & 0 & 1 \\ 0 & 1 & 3 \end{bmatrix}$$
+                            </div>
+
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+                                <div class="font-bold text-slate-800 mb-1">2. $R_2 \to R_2 - 2R_1$</div>
+                                <div class="text-slate-500 mb-1">Clear the $2$ below pivot $1$.</div>
+                                $$\begin{bmatrix} 1 & 2 & 0 \\ 0 & -4 & 1 \\ 0 & 1 & 3 \end{bmatrix}$$
+                            </div>
+
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs">
+                                <div class="font-bold text-slate-800 mb-1">3. Swap $R_2 \leftrightarrow R_3$</div>
+                                <div class="text-slate-500 mb-1">Bring $1$ up as 2nd pivot.</div>
+                                $$\begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 0 & -4 & 1 \end{bmatrix}$$
+                            </div>
+
+                            <div class="bg-white p-2.5 rounded-lg border border-emerald-300 text-xs">
+                                <div class="font-bold text-emerald-800 mb-1">4. $R_3 \to R_3 + 4R_2$</div>
+                                <div class="text-slate-500 mb-1">Clear $-4$ below 2nd pivot.</div>
+                                $$\begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 0 & 0 & 13 \end{bmatrix}$$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — Problem 10 (Row Reduction)</span>
+                    <span>Slide 6 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Problem 10 Walkthrough (Part B: Pivot Interpretation & Back-Substitution) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Problem 10 (Part B): Pivot Analysis & Conclusion">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3 — Worksheet Problem 10 (Part 2 of 2)</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Problem 10: Pivot Analysis & Trivial Solution</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Pivot Inspection -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Step 4A: Inspect the Echelon Matrix</div>
+                        <div class="text-center bg-white p-3.5 rounded-lg border border-slate-200">
+                            $$\begin{bmatrix} \boxed{1} & 2 & 0 \\ 0 & \boxed{1} & 3 \\ 0 & 0 & \boxed{13} \end{bmatrix}$$
+                        </div>
+                        <ul class="space-y-1.5 text-slate-700">
+                            <li>• <strong>Column 1</strong> has pivot $1$ (no free variable).</li>
+                            <li>• <strong>Column 2</strong> has pivot $1$ (no free variable).</li>
+                            <li>• <strong>Column 3</strong> has pivot $13$ (no free variable).</li>
+                            <li class="font-semibold text-emerald-800">✓ All 3 columns contain pivots!</li>
+                        </ul>
+                    </div>
+
+                    <!-- Back-Substitution & Conclusion -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 text-sm">
+                        <div class="space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Step 4B: Back-Substitute to Prove $c_i = 0$</div>
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-2">
+                                <div>• <strong>Row 3:</strong> $13c_3 = 0 \implies c_3 = 0$</div>
+                                <div>• <strong>Row 2:</strong> $c_2 + 3(0) = 0 \implies c_2 = 0$</div>
+                                <div>• <strong>Row 1:</strong> $c_1 + 2(0) = 0 \implies c_1 = 0$</div>
+                                <div class="text-xs text-slate-500 pt-1">Only the trivial solution $(c_1, c_2, c_3) = (0, 0, 0)$ exists.</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="conclusion-box text-sm sm:text-base w-full text-center">
+                                Final Answer: Yes, $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ is linearly independent!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — Problem 10 (Solution)</span>
+                    <span>Slide 7 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Module 3 Alternative Method — Determinant Shortcut -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 3: Determinant Shortcut for Problem 10">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3 — Alternative Method & Fast Check</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">The Determinant Shortcut ($n$ Vectors in $\mathbb{R}^n$)</h2>
+                </div>
+
+                <div class="my-auto space-y-4">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 text-sm sm:text-base text-slate-800">
+                        <strong>Invertible Matrix Theorem Shortcut:</strong> When you have <strong>exactly $n$ vectors in $\mathbb{R}^n$</strong> (forming a square $n \times n$ matrix $A$), the vectors are linearly independent <strong>if and only if $\det(A) \neq 0$</strong>!
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3 text-sm sm:text-base">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Applying the Determinant Check to Problem 10</div>
+                        <div class="bg-white p-4 rounded-lg border border-slate-200 space-y-2 text-center">
+                            <div>
+                                $$\det(A) = \begin{vmatrix} 2 & 0 & 1 \\ 1 & 2 & 0 \\ 0 & 1 & 3 \end{vmatrix} = 2\begin{vmatrix} 2 & 0 \\ 1 & 3 \end{vmatrix} - 0\begin{vmatrix} 1 & 0 \\ 0 & 3 \end{vmatrix} + 1\begin{vmatrix} 1 & 2 \\ 0 & 1 \end{vmatrix}$$
+                            </div>
+                            <div>
+                                $$= 2(6 - 0) - 0 + 1(1 - 0) = 12 + 1 = 13$$
+                            </div>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                            <span class="text-slate-700">Since $\det(A) = 13 \neq 0$, the columns have no linear dependencies.</span>
+                            <span class="answer-box text-sm">$\det(A) = 13 \neq 0 \implies$ Independent ✓</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — Determinant Shortcut</span>
+                    <span>Slide 8 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Module 3 Practice Checks & Exam Traps -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Module 3: Practice Checks & Exam Traps">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Module 3: Mastery & Exam Prep</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Instant Visual Tests, Practice Check & Exam Traps</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Practice Checks -->
+                    <div class="space-y-3.5 text-sm">
+                        <div class="bg-emerald-50/70 p-4 rounded-xl border border-emerald-200 space-y-1.5">
+                            <div class="font-bold text-emerald-950">Quick Check 1 (Too Many Vectors!)</div>
+                            <p class="text-slate-800">Can 4 vectors in $\mathbb{R}^3$ ever be linearly independent?</p>
+                            <p class="text-xs text-emerald-900 bg-white p-2.5 rounded border border-emerald-200">
+                                <strong>Answer: Never!</strong> A $3 \times 4$ matrix can have at most 3 pivots, leaving at least 1 free variable (always dependent).
+                            </p>
+                        </div>
+
+                        <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-200 space-y-1.5">
+                            <div class="font-bold text-sky-950">Quick Check 2 (Zero Vector Rule)</div>
+                            <p class="text-slate-800">Is $\{(2, 1, 0),\; (0, 0, 0),\; (1, 0, 3)\}$ linearly independent?</p>
+                            <p class="text-xs text-sky-900 bg-white p-2.5 rounded border border-sky-200">
+                                <strong>Answer: No!</strong> Any set containing $\mathbf{0}$ is automatically dependent (e.g., $0\mathbf{v}_1 + 5\mathbf{0} + 0\mathbf{v}_3 = \mathbf{0}$).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Exam Traps -->
+                    <div class="bg-rose-50/70 p-5 rounded-xl border border-rose-200 space-y-3 text-sm">
+                        <div class="inline-block bg-rose-700 text-white text-xs font-bold px-2.5 py-0.5 rounded uppercase">Top 3 Exam Traps to Avoid</div>
+                        <div class="space-y-2.5 text-slate-800">
+                            <div class="bg-white p-3 rounded-lg border border-rose-200">
+                                <strong>Trap 1: Using determinants on non-square matrices.</strong><br>
+                                <span class="text-xs text-slate-600">Determinants ONLY exist for $n \times n$ matrices. For 2 vectors in $\mathbb{R}^3$, use RREF or check if one is a scalar multiple of the other.</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-rose-200">
+                                <strong>Trap 2: Mixing up $\det(A) = 0$ vs. $\det(A) \neq 0$.</strong><br>
+                                <span class="text-xs text-slate-600">$\det(A) \neq 0 \implies$ <strong>Independent</strong> (unique trivial solution). $\det(A) = 0 \implies$ <strong>Dependent</strong>.</span>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg border border-rose-200">
+                                <strong>Trap 3: Confusing rows and columns.</strong><br>
+                                <span class="text-xs text-slate-600">Always put vectors into columns so pivot positions correspond directly to $c_1, c_2, c_3$.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Module 3: Linear Independence — Checks & Exam Traps</span>
+                    <span>Slide 9 of 10</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Complete Study Lesson Summary (Problems 6–10 Cheat Sheet) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Final Cheat Sheet (Problems 6–10)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Complete Course Wrap-Up</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Exam Cheat Sheet: Problems 6–10 at a Glance</h2>
+                </div>
+
+                <div class="my-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <!-- Module 1 Summary -->
+                    <div class="bg-sky-50/60 border border-sky-200 rounded-2xl p-5 space-y-2.5">
+                        <span class="text-xs font-bold bg-sky-700 text-white px-2.5 py-0.5 rounded">MODULE 1 (PROBS 6–7)</span>
+                        <h3 class="font-bold text-slate-900 text-lg">Subspace Proofs</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">Verify: (1) $\mathbf{0} \in W$, (2) $\mathbf{u}+\mathbf{v} \in W$, and (3) $k\mathbf{u} \in W$. Or rewrite $W$ as a $\text{span}$.</p>
+                        <div class="bg-white p-3 rounded-lg border border-sky-200 text-xs space-y-1">
+                            <div><strong>Prob 6:</strong> Subspace of $\mathbb{R}^3$ ✓</div>
+                            <div><strong>Prob 7:</strong> Subspace of $\mathbb{R}^3$ ✓</div>
+                        </div>
+                    </div>
+
+                    <!-- Module 2 Summary -->
+                    <div class="bg-indigo-50/60 border border-indigo-200 rounded-2xl p-5 space-y-2.5">
+                        <span class="text-xs font-bold bg-indigo-600 text-white px-2.5 py-0.5 rounded">MODULE 2 (PROBS 8–9)</span>
+                        <h3 class="font-bold text-slate-900 text-lg">Linear Combinations</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">Row reduce $[A \mid \mathbf{b}]$. Consistent system $\implies$ Yes; back-substitute for weights.</p>
+                        <div class="bg-white p-3 rounded-lg border border-indigo-200 text-xs space-y-1">
+                            <div><strong>Prob 8:</strong> Yes ($\frac{13}{9}, \frac{16}{9}, \frac{5}{3}$) ✓</div>
+                            <div><strong>Prob 9:</strong> Yes ($\frac{15}{7}, \frac{19}{7}, \frac{10}{7}$) ✓</div>
+                        </div>
+                    </div>
+
+                    <!-- Module 3 Summary -->
+                    <div class="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-5 space-y-2.5">
+                        <span class="text-xs font-bold bg-emerald-700 text-white px-2.5 py-0.5 rounded">MODULE 3 (PROB 10)</span>
+                        <h3 class="font-bold text-slate-900 text-lg">Linear Independence</h3>
+                        <p class="text-xs text-slate-700 leading-relaxed">Row reduce $A$ (or check $\det A \neq 0$ for square $A$). Pivot in every column $\implies$ Independent.</p>
+                        <div class="bg-white p-3 rounded-lg border border-emerald-200 text-xs space-y-1">
+                            <div><strong>Prob 10:</strong> Independent ✓</div>
+                            <div><strong>Check:</strong> $\det(A) = 13 \neq 0$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Congratulations — You've Completed All 3 Modules (Problems 6–10)!</span>
+                    <span>Slide 10 of 10</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <footer id="bottom-controls" class="bg-white border-t border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky bottom-0 z-30">
+        <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Progress Indicator -->
+        <div class="flex flex-col items-center gap-1.5 w-1/2 max-w-xs">
+            <div class="text-xs font-semibold text-slate-600" id="slide-counter">Slide 1 / 10</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-emerald-700 h-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+        </div>
+
+        <button id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-sm">
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </footer>
+
+    <!-- Slide Overview / Jump Modal -->
+    <div id="overview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Jump to Slide</h3>
+                <button onclick="toggleOverview()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="overview-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            buildOverviewGrid();
+            updateUI();
+        });
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            updateUI();
+        }
+
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+        }
+
+        function updateUI() {
+            const label = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('slide-counter').textContent = label;
+            const topCounter = document.getElementById('top-counter');
+            if (topCounter) topCounter.textContent = label;
+
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            document.querySelectorAll('.overview-item').forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.classList.add('border-emerald-700', 'bg-emerald-50', 'text-emerald-950');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-emerald-700', 'bg-emerald-50', 'text-emerald-950');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overview-grid');
+            grid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+                const btn = document.createElement('button');
+                btn.className = 'overview-item text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-600 transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">${idx + 1}</span>
+                    <span class="text-sm font-semibold leading-snug">${title}</span>
+                `;
+                btn.onclick = () => {
+                    showSlide(idx);
+                    toggleOverview();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overview-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('overview-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
