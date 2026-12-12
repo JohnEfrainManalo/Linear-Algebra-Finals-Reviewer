@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.1 Vectors in Euclidean Spaces — Interactive Lecture Deck</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .slide-container {
+            display: none;
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .slide-container.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-box {
+            border: 2px solid #0284c7;
+            background-color: #f0f9ff;
+            border-radius: 0.75rem;
+            padding: 0.65rem 1.15rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #0c4a6e;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+        }
+        .katex {
+            font-size: 1.04em;
+        }
+        /* Print styles so each slide prints cleanly on one page */
+        @media print {
+            body {
+                background: white !important;
+                overflow: visible !important;
+            }
+            #top-nav, #course-nav, #bottom-controls, #overview-modal {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .slide-container {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 20px;
+                min-height: 92vh;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-nav" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="bg-sky-700 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">SECTION 3.1</span>
+            <h1 class="font-bold text-slate-800 text-sm sm:text-base truncate">Vectors in Euclidean Spaces</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <span id="top-counter" class="hidden md:inline-block text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md">Slide 1 / 15</span>
+            <button onclick="toggleOverview()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>All Slides</span>
+            </button>
+            <button onclick="window.print()" class="hidden sm:flex px-3 py-1.5 text-sm font-medium text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg transition items-center gap-1.5" title="Print or Save as PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <nav id="course-nav" aria-label="Course sections" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-2 overflow-x-auto">
+        <div class="mx-auto flex min-w-max items-center gap-2 text-sm">
+            <a href="index.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Course home</a>
+            <a href="3_1_vectors_in_euclidean_spaces.html" aria-current="page" class="rounded-lg bg-sky-50 px-3 py-1.5 font-semibold text-sky-800">3.1 Vectors</a>
+            <a href="3_2_vector_operations.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.2 Operations</a>
+            <a href="3_3_subspaces_and_vector_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.3 Spaces</a>
+        </div>
+    </nav>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- SLIDE 1: Title Slide -->
+            <section class="slide-container active flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Title Slide">
+                <div class="border-l-4 border-sky-700 pl-5 py-1">
+                    <p class="text-sky-700 font-semibold uppercase tracking-widest text-xs sm:text-sm mb-2">Module 3: Vector Spaces</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">3.1 Vectors in Euclidean Spaces</h2>
+                    <p class="text-slate-500 text-base sm:text-lg mt-3">Geometric & Algebraic Representation, Magnitude, Distance, Vector Relations, and Unit Vectors</p>
+                </div>
+
+                <div class="my-8 bg-slate-50 rounded-xl p-6 sm:p-8 border border-slate-200/90">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mb-5">Lecture Topics</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">01</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Scalars & Vectors</div>
+                            <div class="text-xs text-slate-500 mt-1">Definitions, notation & geometric arrows</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">02</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Magnitude & Distance</div>
+                            <div class="text-xs text-slate-500 mt-1">Norms in $\mathbb{R}^2$ & $\mathbb{R}^n$, solved examples 1–5</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">03</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Row & Column Forms</div>
+                            <div class="text-xs text-slate-500 mt-1">Ordered tuples & vertical matrix notation</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">04</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Vector Relationships</div>
+                            <div class="text-xs text-slate-500 mt-1">Equality, Parallelism & Orthogonality</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">05</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Unit, Zero & Negative Vectors</div>
+                            <div class="text-xs text-slate-500 mt-1">Normalization & rationalizing radicals</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="text-xs font-bold text-sky-700">06</span>
+                            <div class="font-bold text-slate-800 mt-0.5">Physical Quantities Activity</div>
+                            <div class="text-xs text-slate-500 mt-1">Classifying real-world scalars vs. vectors</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Complete Lecture Notes & Solved Examples</span>
+                    <span>Slide 1 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Learning Objectives -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Learning Objectives">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Module 3: Vector Spaces</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Learning Objectives</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <p class="text-base sm:text-lg font-medium text-slate-600">At the end of the module, students should be able to:</p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="w-8 h-8 rounded-lg bg-sky-700 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                                Differentiate <strong>scalars</strong> and <strong>vectors</strong>, represent vectors geometrically and algebraically, and perform fundamental vector operations, including linear combinations, using the properties of vectors in $\mathbb{R}^n$.
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="w-8 h-8 rounded-lg bg-sky-700 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                                Determine whether a given set is a <strong>vector space</strong> or <strong>subspace</strong>, analyze spanning sets and linear independence, and calculate the basis and dimension of vector spaces and subspaces.
+                            </p>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="w-8 h-8 rounded-lg bg-sky-700 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                                Apply reduced row echelon form (RREF) to determine the row space, column space, rank, and corresponding bases of a matrix, and analyze how vector spaces, bases, dimensions, and linear transformations are applied in <strong>Artificial Intelligence (AI)</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Learning Objectives</span>
+                    <span>Slide 2 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Scalars vs. Vectors & Geometric Representation -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Scalars vs. Vectors (Figure 3.1.1)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Core Concepts</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Scalars vs. Vectors</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-4">
+                    <!-- Definitions (7 cols) -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <div class="flex items-center gap-2 font-bold text-slate-900 text-lg mb-2">
+                                <span class="px-2.5 py-0.5 rounded bg-slate-200 text-slate-800 text-xs uppercase">Scalar</span>
+                                <span>Magnitude Only</span>
+                            </div>
+                            <p class="text-slate-700 text-base leading-relaxed">
+                                Quantities that are characterized <strong>solely by magnitude</strong>, such as <em>mass, time, or temperature</em>. The value of a scalar is an ordinary real number.
+                            </p>
+                        </div>
+
+                        <div class="bg-sky-50/70 p-5 rounded-xl border border-sky-200">
+                            <div class="flex items-center gap-2 font-bold text-sky-950 text-lg mb-2">
+                                <span class="px-2.5 py-0.5 rounded bg-sky-700 text-white text-xs uppercase">Vector</span>
+                                <span>Magnitude & Direction</span>
+                            </div>
+                            <p class="text-slate-700 text-base leading-relaxed mb-2">
+                                Quantities that are characterized by <strong>both magnitude and direction</strong>, such as <em>displacement, force, momentum, or velocity</em>.
+                            </p>
+                            <p class="text-sm text-sky-900 font-medium">
+                                • Notation: Represented by boldface capital letters, such as $\mathbf{U}, \mathbf{V}, \mathbf{X}, \mathbf{Y},$ and $\mathbf{Z}$ (or $\overrightarrow{PQ}$).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Figure 3.1.1 SVG (5 cols) -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center shadow-sm">
+                        <svg viewBox="0 0 280 190" class="w-full max-w-[300px] h-auto">
+                            <defs>
+                                <marker id="vec-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f172a"/>
+                                </marker>
+                            </defs>
+                            <!-- Subtle reference dashed triangle -->
+                            <line x1="50" y1="145" x2="215" y2="145" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <line x1="215" y1="145" x2="215" y2="42" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <!-- Directed Arrow X from P to Q -->
+                            <line x1="50" y1="145" x2="212" y2="44" stroke="#0f172a" stroke-width="2.5" marker-end="url(#vec-arrow)"/>
+                            <!-- Initial Point P -->
+                            <circle cx="50" cy="145" r="4.5" fill="#0284c7"/>
+                            <text x="58" y="160" font-size="13" font-weight="600" fill="#0f172a">P(x₁, y₁)</text>
+                            <text x="20" y="175" font-size="10.5" fill="#64748b">Initial Point</text>
+                            <!-- Terminal Point Q -->
+                            <circle cx="215" cy="42" r="3.5" fill="#0284c7"/>
+                            <text x="195" y="28" font-size="13" font-weight="600" fill="#0f172a">Q(x₂, y₂)</text>
+                            <text x="195" y="14" font-size="10.5" fill="#64748b">Terminal Point</text>
+                            <!-- Vector Label X -->
+                            <text x="112" y="82" font-size="17" font-weight="800" fill="#0369a1">X</text>
+                        </svg>
+                        <div class="text-center mt-2">
+                            <div class="font-bold text-slate-900 text-sm">Figure 3.1.1</div>
+                            <div class="text-xs text-slate-500 font-medium">Geometric Representation of a Vector</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Scalars & Vectors</span>
+                    <span>Slide 3 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Magnitude (Norm) & Distance Formulas -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Magnitude & Distance Formulas">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Euclidean Length & Metric</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Magnitude (Norm) & Distance Formulas</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                    <!-- 2D Magnitude -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <p class="text-sm text-slate-700 mb-3">
+                            The length or magnitude of the vector $\mathbf{X} = (x, y)$ in $\mathbb{R}^2$ is determined by the <strong>Pythagorean Theorem</strong>:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-center font-bold text-lg text-slate-900">
+                            $$|\mathbf{X}| = \sqrt{x^2 + y^2}$$
+                        </div>
+                    </div>
+
+                    <!-- General Rn Magnitude -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <p class="text-sm text-slate-700 mb-3">
+                            In general, the length, magnitude, or <strong>norm</strong> of $\mathbf{X} = (x_1, x_2, \dots, x_n)$ in $\mathbb{R}^n$ is:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-center font-bold text-base sm:text-lg text-slate-900">
+                            $$|\mathbf{X}| = \sqrt{(x_1)^2 + (x_2)^2 + \dots + (x_n)^2}$$
+                        </div>
+                    </div>
+
+                    <!-- Directed Line Segment PQ -->
+                    <div class="bg-sky-50/60 p-5 rounded-xl border border-sky-200 flex flex-col justify-between">
+                        <p class="text-sm text-slate-700 mb-3">
+                            The length of the directed line segment with initial point $P(x_1, y_1)$ and terminal point $Q(x_2, y_2)$ is:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-lg border border-sky-200 text-center font-bold text-base sm:text-lg text-sky-950">
+                            $$|\overrightarrow{PQ}| = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$$
+                        </div>
+                    </div>
+
+                    <!-- Distance between 2 vectors in Rn -->
+                    <div class="bg-sky-50/60 p-5 rounded-xl border border-sky-200 flex flex-col justify-between">
+                        <p class="text-sm text-slate-700 mb-3">
+                            The Euclidean distance between two vectors $\mathbf{X} = (x_1, \dots, x_n)$ and $\mathbf{Y} = (y_1, \dots, y_n)$ in $\mathbb{R}^n$ is:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-lg border border-sky-200 text-center font-bold text-sm sm:text-base text-sky-950">
+                            $$|\mathbf{X} - \mathbf{Y}| = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2 + \dots + (x_n - y_n)^2}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Magnitude & Distance</span>
+                    <span>Slide 4 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Magnitude Examples (Examples 1 & 2 Solved) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Magnitude Examples 1 & 2 (Solved)">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Magnitude — Worked Examples</span>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded">Completed Blank Slides</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Computing Vector Magnitudes</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Example 1 -->
+                    <div class="bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="font-bold text-slate-900 text-base sm:text-lg">
+                                Example 1: What is the magnitude of vector $\mathbf{X} = (-1, 3)$?
+                            </div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-2">
+                                <div>Using $|\mathbf{X}| = \sqrt{x^2 + y^2}$ with $x = -1$ and $y = 3$:</div>
+                                <div>$$|\mathbf{X}| = \sqrt{(-1)^2 + 3^2}$$</div>
+                                <div>$$|\mathbf{X}| = \sqrt{1 + 9}$$</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base sm:text-lg">
+                                $|\mathbf{X}| = \sqrt{10} \approx 3.16$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Example 2 -->
+                    <div class="bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="font-bold text-slate-900 text-base sm:text-lg">
+                                Example 2: Determine the magnitude of:<br>
+                                <span class="text-sky-800">A)</span> $(-2, 0)$ &nbsp;and&nbsp; <span class="text-sky-800">B)</span> $(-5, -4)$
+                            </div>
+
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-sm sm:text-base space-y-1">
+                                <div class="font-bold text-sky-800">Part A: $\mathbf{A} = (-2, 0)$</div>
+                                <div>$|\mathbf{A}| = \sqrt{(-2)^2 + 0^2} = \sqrt{4 + 0} = \sqrt{4}$</div>
+                                <div class="pt-1"><span class="answer-box text-sm">$|\mathbf{A}| = 2$</span></div>
+                            </div>
+
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 text-sm sm:text-base space-y-1">
+                                <div class="font-bold text-sky-800">Part B: $\mathbf{B} = (-5, -4)$</div>
+                                <div>$|\mathbf{B}| = \sqrt{(-5)^2 + (-4)^2} = \sqrt{25 + 16}$</div>
+                                <div class="pt-1"><span class="answer-box text-sm">$|\mathbf{B}| = \sqrt{41} \approx 6.40$</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Examples 1 & 2</span>
+                    <span>Slide 5 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Distance Examples (Examples 3, 4 & 5 Solved) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Distance Examples 3, 4 & 5 (Solved)">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Distance Formula — Worked Examples</span>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded">Completed Blank Slides</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Distance Between Two Points $P$ and $Q$</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Formula: $d = |\overrightarrow{PQ}| = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 my-4">
+                    <!-- Example 3 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2 text-sm">
+                            <div class="font-bold text-slate-900 text-base">Example 3</div>
+                            <p class="text-slate-700">Find the distance between $P(-3, 2)$ and $Q(5, -1)$.</p>
+                            <div class="space-y-1.5 pt-1 text-slate-800">
+                                <div>$d = \sqrt{(5 - (-3))^2 + (-1 - 2)^2}$</div>
+                                <div>$d = \sqrt{(5 + 3)^2 + (-3)^2}$</div>
+                                <div>$d = \sqrt{8^2 + (-3)^2}$</div>
+                                <div>$d = \sqrt{64 + 9}$</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-sm sm:text-base w-full text-center">$d = \sqrt{73} \approx 8.54$</div>
+                        </div>
+                    </div>
+
+                    <!-- Example 4 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2 text-sm">
+                            <div class="font-bold text-slate-900 text-base">Example 4</div>
+                            <p class="text-slate-700">Find the distance between $P(0, 0)$ and $Q(-1, 4)$.</p>
+                            <div class="space-y-1.5 pt-1 text-slate-800">
+                                <div>$d = \sqrt{(-1 - 0)^2 + (4 - 0)^2}$</div>
+                                <div>$d = \sqrt{(-1)^2 + 4^2}$</div>
+                                <div>$d = \sqrt{1 + 16}$</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-sm sm:text-base w-full text-center">$d = \sqrt{17} \approx 4.12$</div>
+                        </div>
+                    </div>
+
+                    <!-- Example 5 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2 text-sm">
+                            <div class="font-bold text-slate-900 text-base">Example 5</div>
+                            <p class="text-slate-700">Find the distance between $P(3, -2)$ and $Q(5, 3)$.</p>
+                            <div class="space-y-1.5 pt-1 text-slate-800">
+                                <div>$d = \sqrt{(5 - 3)^2 + (3 - (-2))^2}$</div>
+                                <div>$d = \sqrt{2^2 + (3 + 2)^2}$</div>
+                                <div>$d = \sqrt{2^2 + 5^2} = \sqrt{4 + 25}$</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-sm sm:text-base w-full text-center">$d = \sqrt{29} \approx 5.39$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Examples 3, 4 & 5</span>
+                    <span>Slide 6 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Row Vectors & Column Vectors -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Row Vectors & Column Vectors">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Algebraic Representation</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Row Vectors & Column Vectors</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 my-4">
+                    <!-- Row Vectors -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <div class="inline-block bg-sky-700 text-white text-xs font-bold px-3 py-1 rounded-md uppercase">Row Vectors</div>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            Vectors with their components written horizontally in row form:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center font-bold text-lg">
+                            $$\mathbf{X} = (x_1, x_2, \dots, x_n)$$
+                        </div>
+                        <p class="text-xs text-slate-500">In other words, a row vector is an ordered collection of numbers written in a row.</p>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5 text-sm sm:text-base">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Illustrations</div>
+                            <div>$\mathbf{A} = (2, 3, 3, 4)$ <span class="text-xs text-slate-400">(in $\mathbb{R}^4$)</span></div>
+                            <div>$\mathbf{B} = (-2, 4, 0, -1, 5)$ <span class="text-xs text-slate-400">(in $\mathbb{R}^5$)</span></div>
+                            <div>$\mathbf{O} = (0, 0, 0, 0)$ <span class="text-xs text-slate-400">(zero row vector in $\mathbb{R}^4$)</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Column Vectors -->
+                    <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <div class="inline-block bg-slate-800 text-white text-xs font-bold px-3 py-1 rounded-md uppercase">Column Vectors</div>
+                        <p class="text-slate-700 text-base leading-relaxed">
+                            Vectors with their components written vertically in column form:
+                        </p>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center font-bold text-base">
+                            $$\mathbf{Y} = \begin{bmatrix} y_1 \\ y_2 \\ \vdots \\ y_n \end{bmatrix}$$
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-slate-200">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Illustrations</div>
+                            <div class="flex items-center justify-around">
+                                <div>$$\begin{pmatrix} 2 \\ -1 \\ 3 \end{pmatrix}$$</div>
+                                <div>$$\begin{pmatrix} -1 \\ 3 \\ 0 \\ 4 \end{pmatrix}$$</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Row & Column Vectors</span>
+                    <span>Slide 7 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Types of Vectors — Equality of Vectors -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Types of Vectors: Equality">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Types of Vectors — 1</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Equality of Vectors</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-4">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                            <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                                Two vectors $\mathbf{X} = (x_1, x_2, \dots, x_n)$ and $\mathbf{Y} = (y_1, y_2, \dots, y_n)$ in $\mathbb{R}^n$ are <strong>equal</strong> ($\mathbf{X} = \mathbf{Y}$) if their corresponding components are equal:
+                            </p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 text-center font-bold text-base sm:text-lg text-sky-900">
+                                $$x_1 = y_1, \quad x_2 = y_2, \quad \dots, \quad x_n = y_n$$
+                            </div>
+                            <p class="text-sm text-slate-600">
+                                Geometrically, two vectors are equal when they have the <strong>same magnitude and direction</strong> (even if positioned at different starting points).
+                            </p>
+                        </div>
+
+                        <div class="bg-sky-50/70 p-5 rounded-xl border border-sky-200 space-y-2 text-sm sm:text-base">
+                            <div class="font-bold text-sky-950">Algebraic Properties of Equal Vectors:</div>
+                            <div>• <strong>Symmetric (Commutative) Property:</strong> If $\mathbf{X} = \mathbf{Y}$, then $\mathbf{Y} = \mathbf{X}$.</div>
+                            <div>• <strong>Transitive Property:</strong> If $\mathbf{X} = \mathbf{Y}$ and $\mathbf{Y} = \mathbf{Z}$, then $\mathbf{X} = \mathbf{Z}$.</div>
+                        </div>
+                    </div>
+
+                    <!-- Equal Vectors Diagram -->
+                    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 flex flex-col items-center shadow-sm">
+                        <svg viewBox="0 0 280 170" class="w-full max-w-[290px] h-auto">
+                            <defs>
+                                <marker id="eq-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0369a1"/>
+                                </marker>
+                            </defs>
+                            <!-- Vector X -->
+                            <circle cx="25" cy="135" r="4" fill="#0f172a"/>
+                            <line x1="25" y1="135" x2="120" y2="35" stroke="#0369a1" stroke-width="2.5" marker-end="url(#eq-arrow)"/>
+                            <text x="52" y="78" font-size="16" font-weight="800" fill="#0f172a">X</text>
+
+                            <!-- Vector Y (identical displacement, shifted right) -->
+                            <circle cx="155" cy="140" r="4" fill="#0f172a"/>
+                            <line x1="155" y1="140" x2="250" y2="40" stroke="#0369a1" stroke-width="2.5" marker-end="url(#eq-arrow)"/>
+                            <text x="182" y="83" font-size="16" font-weight="800" fill="#0f172a">Y</text>
+                        </svg>
+                        <div class="text-center mt-2">
+                            <div class="font-bold text-slate-800 text-sm">$\mathbf{X} = \mathbf{Y}$</div>
+                            <div class="text-xs text-slate-500">Same Magnitude & Same Direction</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Equality of Vectors</span>
+                    <span>Slide 8 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Types of Vectors — Parallel Vectors -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Types of Vectors: Parallel Vectors">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Types of Vectors — 2</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Parallel Vectors</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-5">
+                        <p class="text-base sm:text-lg text-slate-800 mb-2">
+                            <strong>Definition:</strong> Two nonzero vectors $\mathbf{X}_1 = (x_1, y_1)$ and $\mathbf{X}_2 = (x_2, y_2)$ in $\mathbb{R}^2$ are <strong>parallel</strong> ($\mathbf{X}_1 \parallel \mathbf{X}_2$) if one is a scalar multiple of the other, which holds if and only if:
+                        </p>
+                        <div class="text-xl sm:text-2xl font-bold text-sky-950 text-center py-1">
+                            $$x_1 y_2 = x_2 y_1$$
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+                        <div class="font-bold text-slate-900 text-lg">
+                            Example: Show that $\mathbf{X}_1 = (1, -3)$ and $\mathbf{X}_2 = (1, -3)$ are parallel.
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Component Comparison</div>
+                                <div>$\mathbf{X}_1 = (\underbrace{1}_{x_1},\; \underbrace{-3}_{y_1})$ &nbsp;and&nbsp; $\mathbf{X}_2 = (\underbrace{1}_{x_2},\; \underbrace{-3}_{y_2})$</div>
+                                <div class="text-slate-600 pt-1">Note: Here $x_1 = x_2 = 1$ and $y_1 = y_2 = -3$, so these vectors are also equal ($\mathbf{X}_1 = \mathbf{X}_2$).</div>
+                            </div>
+
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-1.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Parallelism Test ($x_1 y_2 = x_2 y_1$)</div>
+                                <div>$$(1)(-3) = (1)(-3)$$</div>
+                                <div>$$-3 = -3 \quad \checkmark$$</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="answer-box text-base">
+                                $\therefore \mathbf{X}_1$ and $\mathbf{X}_2$ are parallel vectors.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Parallel Vectors</span>
+                    <span>Slide 9 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Types of Vectors — Perpendicular or Orthogonal Vectors -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Types of Vectors: Orthogonal Vectors">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Types of Vectors — 3</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Perpendicular or Orthogonal Vectors</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+                        <p class="text-base sm:text-lg text-slate-800 mb-2">
+                            <strong>Definition:</strong> The nonzero vectors $\mathbf{X} = (x_1, y_1)$ and $\mathbf{Y} = (x_2, y_2)$ are <strong>perpendicular</strong> or <strong>orthogonal</strong> ($\mathbf{X} \perp \mathbf{Y}$) if and only if their <strong>dot product</strong> is zero:
+                        </p>
+                        <div class="text-xl sm:text-2xl font-bold text-emerald-950 text-center py-1">
+                            $$\mathbf{X} \cdot \mathbf{Y} = x_1 x_2 + y_1 y_2 = 0$$
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4">
+                        <div class="font-bold text-slate-900 text-lg">
+                            Example: Verify that $\mathbf{X} = (-2, 4)$ and $\mathbf{Y} = (4, 2)$ are orthogonal.
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 text-base text-slate-800">
+                            <div>$$\mathbf{X} \cdot \mathbf{Y} = x_1 x_2 + y_1 y_2$$</div>
+                            <div>$$\mathbf{X} \cdot \mathbf{Y} = (-2)(4) + (4)(2)$$</div>
+                            <div>$$\mathbf{X} \cdot \mathbf{Y} = -8 + 8 = 0 \quad \checkmark$$</div>
+                        </div>
+
+                        <div>
+                            <div class="answer-box text-base">
+                                $\therefore$ Since $\mathbf{X} \cdot \mathbf{Y} = 0$, $\mathbf{X}$ and $\mathbf{Y}$ are perpendicular (orthogonal).
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Orthogonal Vectors</span>
+                    <span>Slide 10 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Vector Comparison Practice (From Handwritten Board Notes) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Vector Comparison Practice">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Classification Drill</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Vector Comparison Practice</h2>
+                    <p class="text-sm text-slate-500 mt-1">Determine whether each pair of vectors is Equal, Parallel, or Perpendicular.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Pair 1 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 font-bold text-slate-900 text-base text-center">
+                            Pair 1: &nbsp;$\mathbf{X}_1 = (1, 2)$ &nbsp;and&nbsp; $\mathbf{X}_2 = (-2, -4)$
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="font-bold text-rose-600 shrink-0">✗ Equal Vector:</span>
+                                <span class="text-slate-700">No — Corresponding components differ ($1 \neq -2$ and $2 \neq -4$).</span>
+                            </div>
+
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-emerald-300">
+                                <span class="font-bold text-emerald-700 shrink-0">✓ Parallel Vector:</span>
+                                <span class="text-slate-700"><strong>Yes</strong> — $x_1 y_2 = (1)(-4) = -4$ and $x_2 y_1 = (-2)(2) = -4$ (Notice $\mathbf{X}_2 = -2\mathbf{X}_1$).</span>
+                            </div>
+
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="font-bold text-rose-600 shrink-0">✗ Perpendicular:</span>
+                                <span class="text-slate-700">No — $\mathbf{X}_1 \cdot \mathbf{X}_2 = (1)(-2) + (2)(-4) = -2 - 8 = -10 \neq 0$.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pair 2 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                        <div class="bg-white p-3 rounded-lg border border-slate-200 font-bold text-slate-900 text-base text-center">
+                            Pair 2: &nbsp;$\mathbf{X}_3 = (0, 1)$ &nbsp;and&nbsp; $\mathbf{X}_2 = (-2, -4)$
+                        </div>
+
+                        <div class="space-y-2.5 text-sm">
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="font-bold text-rose-600 shrink-0">✗ Equal Vector:</span>
+                                <span class="text-slate-700">No — Corresponding components differ ($0 \neq -2$ and $1 \neq -4$).</span>
+                            </div>
+
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="font-bold text-rose-600 shrink-0">✗ Parallel Vector:</span>
+                                <span class="text-slate-700">No — $x_3 y_2 = (0)(-4) = 0$, whereas $x_2 y_3 = (-2)(1) = -2$ ($0 \neq -2$).</span>
+                            </div>
+
+                            <div class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-rose-200">
+                                <span class="font-bold text-rose-600 shrink-0">✗ Perpendicular:</span>
+                                <span class="text-slate-700">No — $\mathbf{X}_3 \cdot \mathbf{X}_2 = (0)(-2) + (1)(-4) = 0 - 4 = -4 \neq 0$.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Comparison Drill</span>
+                    <span>Slide 11 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Unit Vectors — Definition & Example 1 -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Unit Vectors: Definition & Example 1">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Normalization</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Unit Vectors</h2>
+                </div>
+
+                <div class="my-3 space-y-4">
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p class="text-sm sm:text-base text-slate-800">
+                            <strong>Definition:</strong> A <strong>unit vector</strong> is a vector whose length (magnitude) is $1$. If $\mathbf{X}$ is any nonzero vector, then the unit vector $\mathbf{U}$ in the direction of $\mathbf{X}$ is:
+                        </p>
+                        <div class="bg-white px-4 py-2 rounded-lg border border-sky-200 font-bold text-base sm:text-lg text-sky-950 shrink-0 text-center">
+                            $$\mathbf{U} = \frac{1}{|\mathbf{X}|}(\mathbf{X})$$
+                        </div>
+                    </div>
+
+                    <div class="font-bold text-slate-900 text-base sm:text-lg">
+                        Example 1: Find the length of $\mathbf{X} = (3, -4)$, determine its unit vector $\mathbf{U}$, and verify $|\mathbf{U}| = 1$.
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Step 1: Magnitude -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Step 1: Magnitude of $\mathbf{X}$</div>
+                            <div>$|\mathbf{X}| = \sqrt{x^2 + y^2}$</div>
+                            <div>$|\mathbf{X}| = \sqrt{3^2 + (-4)^2}$</div>
+                            <div>$|\mathbf{X}| = \sqrt{9 + 16} = \sqrt{25}$</div>
+                            <div class="font-bold text-slate-900 pt-1">$|\mathbf{X}| = 5$</div>
+                        </div>
+
+                        <!-- Step 2: Unit Vector -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between space-y-2 text-sm">
+                            <div class="space-y-1.5">
+                                <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Step 2: Compute $\mathbf{U}$</div>
+                                <div>$\mathbf{U} = \dfrac{1}{|\mathbf{X}|}(\mathbf{X}) = \dfrac{1}{5}(3, -4)$</div>
+                            </div>
+                            <div>
+                                <div class="answer-box text-sm w-full text-center">$\mathbf{U} = \left(\dfrac{3}{5},\; -\dfrac{4}{5}\right)$</div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Verification -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-sm">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 3: Verify $|\mathbf{U}| = 1$</div>
+                            <div>$|\mathbf{U}| = \sqrt{\left(\dfrac{3}{5}\right)^2 + \left(-\dfrac{4}{5}\right)^2}$</div>
+                            <div>$|\mathbf{U}| = \sqrt{\dfrac{9}{25} + \dfrac{16}{25}} = \sqrt{\dfrac{25}{25}}$</div>
+                            <div class="font-bold text-emerald-800 pt-1">$|\mathbf{U}| = \sqrt{1} = 1 \quad \checkmark$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Unit Vectors (Example 1)</span>
+                    <span>Slide 12 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Unit Vectors — Worked Example 2 (Rationalizing Radicals) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Unit Vectors: Example 2 (Rationalizing)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Normalization with Radicals</span>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                        Unit Vector Example 2: Given $\mathbf{X}_1 = (1, 2)$, find the unit vector $\mathbf{U}$ and verify $|\mathbf{U}| = 1$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 my-4">
+                    <!-- Step 1: Magnitude -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm sm:text-base">
+                        <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Step 1: Magnitude of $\mathbf{X}_1$</div>
+                        <div>$|\mathbf{X}_1| = \sqrt{x^2 + y^2}$</div>
+                        <div>$|\mathbf{X}_1| = \sqrt{1^2 + 2^2}$</div>
+                        <div>$|\mathbf{X}_1| = \sqrt{1 + 4}$</div>
+                        <div class="font-bold text-slate-900 pt-2">$|\mathbf{X}_1| = \sqrt{5}$</div>
+                    </div>
+
+                    <!-- Step 2: Unit Vector & Rationalization -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3 text-sm">
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Step 2: Compute & Rationalize $\mathbf{U}$</div>
+                            <div>$\mathbf{U} = \dfrac{1}{\sqrt{5}}(1, 2) = \left(\dfrac{1}{\sqrt{5}},\; \dfrac{2}{\sqrt{5}}\right)$</div>
+                            <div class="bg-white p-2.5 rounded-lg border border-slate-200 text-xs space-y-1">
+                                <div>$\dfrac{1}{\sqrt{5}} \cdot \dfrac{\sqrt{5}}{\sqrt{5}} = \dfrac{\sqrt{5}}{\sqrt{25}} = \dfrac{\sqrt{5}}{5}$</div>
+                                <div>$\dfrac{2}{\sqrt{5}} \cdot \dfrac{\sqrt{5}}{\sqrt{5}} = \dfrac{2\sqrt{5}}{\sqrt{25}} = \dfrac{2\sqrt{5}}{5}$</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-sm w-full text-center">$\mathbf{U} = \left(\dfrac{\sqrt{5}}{5},\; \dfrac{2\sqrt{5}}{5}\right)$</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Verification -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2 text-sm">
+                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Step 3: Verify $|\mathbf{U}| = 1$</div>
+                        <div>$|\mathbf{U}| = \sqrt{\left(\dfrac{\sqrt{5}}{5}\right)^2 + \left(\dfrac{2\sqrt{5}}{5}\right)^2}$</div>
+                        <div>$|\mathbf{U}| = \sqrt{\dfrac{5}{25} + \dfrac{4(5)}{25}}$</div>
+                        <div>$|\mathbf{U}| = \sqrt{\dfrac{1}{5} + \dfrac{4}{5}} = \sqrt{\dfrac{5}{5}}$</div>
+                        <div class="font-bold text-emerald-800 pt-2">$|\mathbf{U}| = \sqrt{1} = 1 \quad \checkmark$</div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Unit Vectors (Example 2)</span>
+                    <span>Slide 13 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: Zero Vector & Negative Vector -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Zero Vector & Negative Vector">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Special Vectors in $\mathbb{R}^n$</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Zero Vector & Negative Vector</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <!-- Zero Vector -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-7 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-slate-800 text-white font-bold text-xs uppercase">Zero Vector</span>
+                            <h3 class="text-xl font-bold text-slate-900">Identity Element for Vector Addition</h3>
+                        </div>
+                        <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+                            The vector $(0, 0, \dots, 0)$, having $n$ zero components, is called the <strong>zero vector</strong> of $\mathbb{R}^n$ and is denoted by $\mathbf{0}$.
+                        </p>
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center font-bold text-lg text-slate-900">
+                            $$\mathbf{0} = (0, 0, \dots, 0) \in \mathbb{R}^n \quad \text{with } |\mathbf{0}| = 0$$
+                        </div>
+                    </div>
+
+                    <!-- Negative Vector -->
+                    <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-6 sm:p-7 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-sky-700 text-white font-bold text-xs uppercase">Negative Vector</span>
+                            <h3 class="text-xl font-bold text-sky-950">Additive Inverse ($-\mathbf{X}$)</h3>
+                        </div>
+                        <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+                            The vector $(-1)\mathbf{X}$ is written as $-\mathbf{X}$ and is called the <strong>negative of $\mathbf{X}$</strong>. It is a vector having the <strong>same magnitude</strong> as $\mathbf{X}$, but lies in the <strong>opposite direction</strong> of $\mathbf{X}$.
+                        </p>
+                        <div class="bg-white p-3.5 rounded-xl border border-sky-200 text-center font-bold text-base sm:text-lg text-sky-950">
+                            $$-\mathbf{X} = (-x_1, -x_2, \dots, -x_n) \quad \text{and} \quad \mathbf{X} + (-\mathbf{X}) = \mathbf{0}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Zero & Negative Vectors</span>
+                    <span>Slide 14 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 15: Physical Quantities Activity (Corrected Classification) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Physical Quantities Classification">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Concept Check Activity</span>
+                        <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded">Corrected Classification</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Classifying Physical Quantities: Scalars vs. Vectors</h2>
+                </div>
+
+                <div class="my-4 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Column 1: SCALAR Quantities -->
+                        <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                                <h3 class="text-lg font-extrabold text-slate-900">SCALAR Quantities</h3>
+                                <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded">Magnitude Only</span>
+                            </div>
+                            <ul class="space-y-2 text-sm sm:text-base">
+                                <li class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-center">
+                                    <span class="font-bold text-slate-800">1. Temperature</span>
+                                    <span class="text-xs text-slate-500">e.g., $25^\circ\text{C}$</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-center">
+                                    <span class="font-bold text-slate-800">2. Pressure</span>
+                                    <span class="text-xs text-slate-500">Acts isotropically in all directions</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-center">
+                                    <span class="font-bold text-slate-800">3. Time</span>
+                                    <span class="text-xs text-slate-500">Duration only (e.g., $10\text{ s}$)</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-center">
+                                    <span class="font-bold text-slate-800">4. Cost</span>
+                                    <span class="text-xs text-slate-500">Numerical monetary amount</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-slate-200 flex justify-between items-center">
+                                    <span class="font-bold text-slate-800">5. Frequency</span>
+                                    <span class="text-xs text-slate-500">Cycles per second ($\text{Hz}$)</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Column 2: VECTOR Quantities -->
+                        <div class="bg-sky-50/70 border-2 border-sky-300 rounded-2xl p-5 space-y-3">
+                            <div class="flex items-center justify-between border-b border-sky-200 pb-2.5">
+                                <h3 class="text-lg font-extrabold text-sky-950">VECTOR Quantities</h3>
+                                <span class="text-xs font-bold bg-sky-700 text-white px-2.5 py-1 rounded">Magnitude & Direction</span>
+                            </div>
+                            <ul class="space-y-2 text-sm sm:text-base">
+                                <li class="bg-white p-2.5 rounded-lg border border-sky-200 flex justify-between items-center">
+                                    <span class="font-bold text-sky-950">1. Position</span>
+                                    <span class="text-xs text-sky-700">Displacement from origin</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-sky-200 flex justify-between items-center">
+                                    <span class="font-bold text-sky-950">2. Acceleration</span>
+                                    <span class="text-xs text-sky-700">Rate & direction of velocity change</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-sky-200 flex justify-between items-center">
+                                    <span class="font-bold text-sky-950">3. Gravity</span>
+                                    <span class="text-xs text-sky-700">Directed downward toward mass center</span>
+                                </li>
+                                <li class="bg-white p-2.5 rounded-lg border border-sky-200 flex justify-between items-center">
+                                    <span class="font-bold text-sky-950">4. Force</span>
+                                    <span class="text-xs text-sky-700">Push or pull in a specific direction</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl text-xs sm:text-sm text-slate-700">
+                        <strong>Note on the Original Slide Activity:</strong> The original lecture slide intentionally swapped the "Vectors" and "Scalars" headings as a sorting prompt. Above are the properly matched physical classifications.
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.1 Vectors in Euclidean Spaces — Physical Quantities</span>
+                    <span>Slide 15 of 15</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <footer id="bottom-controls" class="bg-white border-t border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky bottom-0 z-30">
+        <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Progress Indicator -->
+        <div class="flex flex-col items-center gap-1.5 w-1/2 max-w-xs">
+            <div class="text-xs font-semibold text-slate-600" id="slide-counter">Slide 1 / 15</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-sky-700 h-full transition-all duration-300" style="width: 6.66%"></div>
+            </div>
+        </div>
+
+        <button id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-sm">
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </footer>
+
+    <!-- Slide Overview / Jump Modal -->
+    <div id="overview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Jump to Slide</h3>
+                <button onclick="toggleOverview()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="overview-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        // Render KaTeX math expressions cleanly on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            buildOverviewGrid();
+            updateUI();
+        });
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            updateUI();
+        }
+
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+        }
+
+        function updateUI() {
+            const label = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('slide-counter').textContent = label;
+            const topCounter = document.getElementById('top-counter');
+            if (topCounter) topCounter.textContent = label;
+
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Highlight active item in overview modal
+            document.querySelectorAll('.overview-item').forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.classList.add('border-sky-700', 'bg-sky-50', 'text-sky-950');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-sky-700', 'bg-sky-50', 'text-sky-950');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overview-grid');
+            grid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+                const btn = document.createElement('button');
+                btn.className = 'overview-item text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-sky-600 transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">${idx + 1}</span>
+                    <span class="text-sm font-semibold leading-snug">${title}</span>
+                `;
+                btn.onclick = () => {
+                    showSlide(idx);
+                    toggleOverview();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overview-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // Keyboard navigation (Left/Right Arrows, Escape for modal)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('overview-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>

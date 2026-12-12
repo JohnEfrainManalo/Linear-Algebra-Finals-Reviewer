@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.2 Vector Operations — Interactive Lecture Deck</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .slide-container {
+            display: none;
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .slide-container.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .answer-box {
+            border: 2px solid #2563eb;
+            background-color: #eff6ff;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #1e3a8a;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+        }
+        .katex {
+            font-size: 1.05em;
+        }
+        /* Print styles so user can save as clean PDF */
+        @media print {
+            body {
+                background: white !important;
+                overflow: visible !important;
+            }
+            #top-nav, #course-nav, #bottom-controls, #overview-modal {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .slide-container {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 20px;
+                min-height: 90vh;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-nav" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">SECTION 3.2</span>
+            <h1 class="font-bold text-slate-800 text-sm sm:text-base truncate">Vector Operations</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="toggleOverview()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>All Slides</span>
+            </button>
+            <button onclick="window.print()" class="hidden sm:flex px-3 py-1.5 text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition items-center gap-1.5" title="Print or Save as PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <nav id="course-nav" aria-label="Course sections" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-2 overflow-x-auto">
+        <div class="mx-auto flex min-w-max items-center gap-2 text-sm">
+            <a href="index.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Course home</a>
+            <a href="3_1_vectors_in_euclidean_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.1 Vectors</a>
+            <a href="3_2_vector_operations.html" aria-current="page" class="rounded-lg bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-800">3.2 Operations</a>
+            <a href="3_3_subspaces_and_vector_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.3 Spaces</a>
+        </div>
+    </nav>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- SLIDE 1: Title Slide -->
+            <section class="slide-container active flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Title & Overview">
+                <div class="border-l-4 border-indigo-600 pl-5 py-1">
+                    <p class="text-indigo-600 font-semibold uppercase tracking-widest text-xs sm:text-sm mb-2">Linear Algebra & Vector Calculus</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">3.2 Vector Operations</h2>
+                </div>
+
+                <div class="my-8 bg-slate-50 rounded-xl p-6 sm:p-8 border border-slate-200/80">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-700 uppercase tracking-wider mb-5">Topics Covered in This Lecture</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">1</span>
+                            <span class="font-semibold text-slate-800">Vector Addition</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">2</span>
+                            <span class="font-semibold text-slate-800">Vector Subtraction</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">3</span>
+                            <span class="font-semibold text-slate-800">Scalar Multiplication</span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center">4</span>
+                            <span class="font-semibold text-slate-800">Inner Product or Dot Product <span class="text-xs font-normal text-slate-500">(Number)</span></span>
+                        </div>
+                        <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm sm:col-span-2">
+                            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-bold flex items-center justify-center">5</span>
+                            <span class="font-semibold text-slate-800">Cross Product in $\mathbb{R}^3$ <span class="text-xs font-normal text-slate-500">(Vector)</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Complete Lecture Notes & Solved Examples</span>
+                    <span>Slide 1 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Vector Addition Definition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Vector Addition (Definition)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Operation 1</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Vector Addition</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <p class="text-lg sm:text-xl text-slate-700 leading-relaxed">
+                        Given two vectors $\mathbf{X} = (x_1, y_1)$ and $\mathbf{Y} = (x_2, y_2)$ in the plane, the sum of the vectors $\mathbf{X}$ and $\mathbf{Y}$ is the vector $(x_1 + x_2,\, y_1 + y_2)$ and is denoted by $\mathbf{X} + \mathbf{Y}$.
+                    </p>
+
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 sm:p-8 text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-3">Component-Wise Addition Formula</p>
+                        <div class="text-xl sm:text-3xl font-bold text-indigo-950">
+                            $$\mathbf{X} + \mathbf{Y} = (x_1 + x_2,\; y_1 + y_2)$$
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border-l-4 border-slate-400 p-4 rounded-r-xl text-slate-600 text-base">
+                        <strong>Key Rule:</strong> Vectors are added by adding their corresponding components ($x$-components together and $y$-components together). Geometrically, this corresponds to the <em>Parallelogram Law</em>.
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Vector Addition</span>
+                    <span>Slide 2 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Vector Addition Example -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Vector Addition (Example)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Vector Addition — Worked Example</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Given $\mathbf{X} = (-1, 2)$ and $\mathbf{Y} = (3, 4)$, find $\mathbf{X} + \mathbf{Y}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center my-4">
+                    <!-- Left: Step-by-step Solution -->
+                    <div class="space-y-4 bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Component Labels</div>
+                        <div class="grid grid-cols-2 gap-2 text-sm bg-white p-3 rounded-lg border border-slate-200">
+                            <div>$\mathbf{X} = (\underbrace{-1}_{x_1},\; \underbrace{2}_{y_1})$</div>
+                            <div>$\mathbf{Y} = (\underbrace{3}_{x_2},\; \underbrace{4}_{y_2})$</div>
+                        </div>
+
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">Step-by-Step Solution</div>
+                        <div class="space-y-2.5 text-base sm:text-lg text-slate-800">
+                            <div>$\mathbf{X} + \mathbf{Y} = [(x_1 + x_2),\; (y_1 + y_2)]$</div>
+                            <div>$\mathbf{X} + \mathbf{Y} = [(-1 + 3),\; (2 + 4)]$</div>
+                        </div>
+
+                        <div class="pt-2">
+                            <div class="answer-box text-lg sm:text-xl">
+                                $\mathbf{X} + \mathbf{Y} = (2, 6)$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: SVG Coordinate Plot -->
+                    <div class="flex flex-col items-center bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 mb-2">Geometric Plot (Parallelogram Method)</span>
+                        <svg viewBox="-120 -180 260 220" class="w-full max-w-[340px] h-auto">
+                            <defs>
+                                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                                </marker>
+                                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                                </marker>
+                                <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                                </marker>
+                            </defs>
+                            <!-- Grid lines (scale: 1 unit = 22px) -->
+                            <g stroke="#e2e8f0" stroke-width="1">
+                                <line x1="-110" y1="-154" x2="132" y2="-154"/><line x1="-110" y1="-132" x2="132" y2="-132"/>
+                                <line x1="-110" y1="-110" x2="132" y2="-110"/><line x1="-110" y1="-88" x2="132" y2="-88"/>
+                                <line x1="-110" y1="-66" x2="132" y2="-66"/><line x1="-110" y1="-44" x2="132" y2="-44"/>
+                                <line x1="-110" y1="-22" x2="132" y2="-22"/><line x1="-110" y1="22" x2="132" y2="22"/>
+                                <line x1="-88" y1="-170" x2="-88" y2="35"/><line x1="-66" y1="-170" x2="-66" y2="35"/>
+                                <line x1="-44" y1="-170" x2="-44" y2="35"/><line x1="-22" y1="-170" x2="-22" y2="35"/>
+                                <line x1="22" y1="-170" x2="22" y2="35"/><line x1="44" y1="-170" x2="44" y2="35"/>
+                                <line x1="66" y1="-170" x2="66" y2="35"/><line x1="88" y1="-170" x2="88" y2="35"/>
+                                <line x1="110" y1="-170" x2="110" y2="35"/>
+                            </g>
+                            <!-- Axes -->
+                            <line x1="-110" y1="0" x2="132" y2="0" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="0" y1="-170" x2="0" y2="35" stroke="#64748b" stroke-width="1.5"/>
+                            <!-- Parallelogram dashed lines -->
+                            <line x1="-22" y1="-44" x2="44" y2="-132" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <line x1="66" y1="-88" x2="44" y2="-132" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <!-- Vector X = (-1, 2) -> (-22, -44) -->
+                            <line x1="0" y1="0" x2="-22" y2="-44" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+                            <text x="-85" y="-48" fill="#1d4ed8" font-size="11" font-weight="bold">X = (-1, 2)</text>
+                            <!-- Vector Y = (3, 4) -> (66, -88) -->
+                            <line x1="0" y1="0" x2="66" y2="-88" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+                            <text x="72" y="-85" fill="#047857" font-size="11" font-weight="bold">Y = (3, 4)</text>
+                            <!-- Resultant X+Y = (2, 6) -> (44, -132) -->
+                            <line x1="0" y1="0" x2="44" y2="-132" stroke="#e11d48" stroke-width="3" marker-end="url(#arrow-rose)"/>
+                            <text x="48" y="-138" fill="#be123c" font-size="11.5" font-weight="bold">X + Y = (2, 6)</text>
+                            <circle cx="0" cy="0" r="3" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Vector Addition Example</span>
+                    <span>Slide 3 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Vector Subtraction Definition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Vector Subtraction (Definition)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Operation 2</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Vector Subtraction</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <p class="text-lg sm:text-xl text-slate-700 leading-relaxed">
+                        Given two vectors $\mathbf{X} = (x_1, y_1)$ and $\mathbf{Y} = (x_2, y_2)$ in the plane, the difference between $\mathbf{X}$ and $\mathbf{Y}$ is denoted by $\mathbf{X} - \mathbf{Y}$.
+                    </p>
+
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 sm:p-8 text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest text-indigo-500 mb-3">Component-Wise Subtraction Formula</p>
+                        <div class="text-xl sm:text-3xl font-bold text-indigo-950">
+                            $$\mathbf{X} - \mathbf{Y} = (x_1 - x_2,\; y_1 - y_2)$$
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border-l-4 border-slate-400 p-4 rounded-r-xl text-slate-600 text-base">
+                        <strong>Key Rule:</strong> Vectors are subtracted by subtracting their corresponding components. Equivalently, $\mathbf{X} - \mathbf{Y} = \mathbf{X} + (-\mathbf{Y})$.
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Vector Subtraction</span>
+                    <span>Slide 4 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Vector Subtraction Example -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Vector Subtraction (Example)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Vector Subtraction — Worked Example</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Given $\mathbf{X} = (2, -3)$ and $\mathbf{Y} = (-6, 4)$, find $\mathbf{X} - \mathbf{Y}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center my-4">
+                    <!-- Left: Step-by-step Solution -->
+                    <div class="space-y-4 bg-slate-50 p-5 sm:p-6 rounded-xl border border-slate-200">
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Component Labels</div>
+                        <div class="grid grid-cols-2 gap-2 text-sm bg-white p-3 rounded-lg border border-slate-200">
+                            <div>$\mathbf{X} = (\underbrace{2}_{x_1},\; \underbrace{-3}_{y_1})$</div>
+                            <div>$\mathbf{Y} = (\underbrace{-6}_{x_2},\; \underbrace{4}_{y_2})$</div>
+                        </div>
+
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-2">Step-by-Step Solution</div>
+                        <div class="space-y-2.5 text-base sm:text-lg text-slate-800">
+                            <div>$\mathbf{X} - \mathbf{Y} = [(x_1 - x_2),\; (y_1 - y_2)]$</div>
+                            <div>$\mathbf{X} - \mathbf{Y} = [2 - (-6),\; (-3) - 4]$</div>
+                            <div>$\mathbf{X} - \mathbf{Y} = [(2 + 6),\; -7]$</div>
+                        </div>
+
+                        <div class="pt-2">
+                            <div class="answer-box text-lg sm:text-xl">
+                                $\mathbf{X} - \mathbf{Y} = (8, -7)$
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: SVG Coordinate Plot -->
+                    <div class="flex flex-col items-center bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 mb-2">Coordinate Plane Plot</span>
+                        <svg viewBox="-130 -90 300 230" class="w-full max-w-[360px] h-auto">
+                            <defs>
+                                <marker id="sub-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                                </marker>
+                                <marker id="sub-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                                </marker>
+                                <marker id="sub-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                                </marker>
+                            </defs>
+                            <!-- Grid (scale: 1 unit = 15px) -->
+                            <g stroke="#e2e8f0" stroke-width="1">
+                                <line x1="-120" y1="-75" x2="150" y2="-75"/><line x1="-120" y1="-60" x2="150" y2="-60"/>
+                                <line x1="-120" y1="-45" x2="150" y2="-45"/><line x1="-120" y1="-30" x2="150" y2="-30"/>
+                                <line x1="-120" y1="-15" x2="150" y2="-15"/><line x1="-120" y1="15" x2="150" y2="15"/>
+                                <line x1="-120" y1="30" x2="150" y2="30"/><line x1="-120" y1="45" x2="150" y2="45"/>
+                                <line x1="-120" y1="60" x2="150" y2="60"/><line x1="-120" y1="75" x2="150" y2="75"/>
+                                <line x1="-120" y1="90" x2="150" y2="90"/><line x1="-120" y1="105" x2="150" y2="105"/>
+                                <line x1="-90" y1="-80" x2="-90" y2="120"/><line x1="-60" y1="-80" x2="-60" y2="120"/>
+                                <line x1="-30" y1="-80" x2="-30" y2="120"/><line x1="30" y1="-80" x2="30" y2="120"/>
+                                <line x1="60" y1="-80" x2="60" y2="120"/><line x1="90" y1="-80" x2="90" y2="120"/>
+                                <line x1="120" y1="-80" x2="120" y2="120"/>
+                            </g>
+                            <!-- Axes -->
+                            <line x1="-120" y1="0" x2="150" y2="0" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="0" y1="-80" x2="0" y2="125" stroke="#64748b" stroke-width="1.5"/>
+                            <!-- Dashed line from Y=(-6,4) to X=(2,-3) -->
+                            <line x1="-90" y1="-60" x2="30" y2="45" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,4"/>
+                            <!-- Y = (-6, 4) -> (-90, -60) -->
+                            <line x1="0" y1="0" x2="-90" y2="-60" stroke="#059669" stroke-width="2.5" marker-end="url(#sub-emerald)"/>
+                            <text x="-125" y="-66" fill="#047857" font-size="11" font-weight="bold">Y = (-6, 4)</text>
+                            <!-- X = (2, -3) -> (30, 45) -->
+                            <line x1="0" y1="0" x2="30" y2="45" stroke="#2563eb" stroke-width="2.5" marker-end="url(#sub-blue)"/>
+                            <text x="-28" y="60" fill="#1d4ed8" font-size="11" font-weight="bold">X = (2, -3)</text>
+                            <!-- Resultant X-Y = (8, -7) -> (120, 105) -->
+                            <line x1="0" y1="0" x2="120" y2="105" stroke="#e11d48" stroke-width="3" marker-end="url(#sub-rose)"/>
+                            <text x="72" y="122" fill="#be123c" font-size="11.5" font-weight="bold">X - Y = (8, -7)</text>
+                            <circle cx="0" cy="0" r="3" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Vector Subtraction Example</span>
+                    <span>Slide 5 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Scalar Multiplication Definition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Scalar Multiplication (Definition)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Operation 3</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Scalar Multiplication</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <p class="text-lg sm:text-xl text-slate-700 leading-relaxed">
+                        Given a vector $\mathbf{X} = (x_1, y_1)$ in the plane and a real number (scalar) $r$, the scalar multiple $r\mathbf{X}$ is obtained by multiplying each component of $\mathbf{X}$ by $r$:
+                    </p>
+
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 text-center">
+                        <div class="text-xl sm:text-3xl font-bold text-indigo-950">
+                            $$r\mathbf{X} = (r x_1,\; r y_1)$$
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
+                            <div class="flex items-center gap-2 font-bold text-emerald-800 text-lg mb-2">
+                                <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-sm flex items-center justify-center">1</span>
+                                <span>Positive Scalar ($r > 0$)</span>
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base">
+                                If $r > 0$, then $r\mathbf{X}$ points in the <strong>same direction</strong> as $\mathbf{X}$ (scaled in length by a factor of $r$).
+                            </p>
+                        </div>
+
+                        <div class="bg-rose-50 border border-rose-200 rounded-xl p-5">
+                            <div class="flex items-center gap-2 font-bold text-rose-800 text-lg mb-2">
+                                <span class="w-7 h-7 rounded-full bg-rose-600 text-white text-sm flex items-center justify-center">2</span>
+                                <span>Negative Scalar ($s < 0$)</span>
+                            </div>
+                            <p class="text-slate-700 text-sm sm:text-base">
+                                If $s < 0$, then $s\mathbf{X}$ points in the <strong>opposite direction</strong> to $\mathbf{X}$ (scaled in length by $|s|$).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Scalar Multiplication</span>
+                    <span>Slide 6 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: Scalar Multiplication Example -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Scalar Multiplication (Example)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Scalar Multiplication — Worked Example</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Given $r = 2$, $s = -4$, and $\mathbf{X} = (2, -4)$, find $r\mathbf{X}$ and $s\mathbf{X}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center my-4">
+                    <!-- Left: Solutions -->
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Case 1: $r = 2$ ($r > 0$, Same Direction)</div>
+                            <div class="text-base text-slate-800">$r\mathbf{X} = 2(2, -4) = (2 \cdot 2,\; 2 \cdot (-4))$</div>
+                            <div class="pt-1">
+                                <div class="answer-box">$r\mathbf{X} = (4, -8)$</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-rose-700">Case 2: $s = -4$ ($s < 0$, Opposite Direction)</div>
+                            <div class="text-base text-slate-800">$s\mathbf{X} = -4(2, -4) = (-4 \cdot 2,\; -4 \cdot (-4))$</div>
+                            <div class="pt-1">
+                                <div class="answer-box">$s\mathbf{X} = (-8, 16)$</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: SVG Coordinate Plot -->
+                    <div class="flex flex-col items-center bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                        <span class="text-xs font-semibold text-slate-500 mb-2">Collinear Scaling Along Line $y = -2x$</span>
+                        <svg viewBox="-120 -160 220 250" class="w-full max-w-[320px] h-auto">
+                            <defs>
+                                <marker id="sc-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                                </marker>
+                                <marker id="sc-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                                </marker>
+                                <marker id="sc-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                                </marker>
+                            </defs>
+                            <!-- Grid (scale: 1 unit = 8px) -->
+                            <g stroke="#e2e8f0" stroke-width="1">
+                                <line x1="-110" y1="-128" x2="90" y2="-128"/><line x1="-110" y1="-96" x2="90" y2="-96"/>
+                                <line x1="-110" y1="-64" x2="90" y2="-64"/><line x1="-110" y1="-32" x2="90" y2="-32"/>
+                                <line x1="-110" y1="32" x2="90" y2="32"/><line x1="-110" y1="64" x2="90" y2="64"/>
+                                <line x1="-96" y1="-150" x2="-96" y2="85"/><line x1="-64" y1="-150" x2="-64" y2="85"/>
+                                <line x1="-32" y1="-150" x2="-32" y2="85"/><line x1="32" y1="-150" x2="32" y2="85"/>
+                                <line x1="64" y1="-150" x2="64" y2="85"/>
+                            </g>
+                            <!-- Axes -->
+                            <line x1="-110" y1="0" x2="90" y2="0" stroke="#64748b" stroke-width="1.5"/>
+                            <line x1="0" y1="-150" x2="0" y2="85" stroke="#64748b" stroke-width="1.5"/>
+                            <!-- Dashed guide lines for (-8, 16) -> (-64, -128) -->
+                            <line x1="-64" y1="0" x2="-64" y2="-128" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                            <line x1="0" y1="-128" x2="-64" y2="-128" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+                            <!-- rX = (4, -8) -> (32, 64) -->
+                            <line x1="0" y1="0" x2="32" y2="64" stroke="#059669" stroke-width="2.5" marker-end="url(#sc-emerald)"/>
+                            <text x="38" y="68" fill="#047857" font-size="10.5" font-weight="bold">rX = (4, -8)</text>
+                            <!-- Original X = (2, -4) -> (16, 32) -->
+                            <line x1="0" y1="0" x2="16" y2="32" stroke="#2563eb" stroke-width="3" marker-end="url(#sc-blue)"/>
+                            <text x="22" y="34" fill="#1d4ed8" font-size="10.5" font-weight="bold">X = (2, -4)</text>
+                            <!-- sX = (-8, 16) -> (-64, -128) -->
+                            <line x1="0" y1="0" x2="-64" y2="-128" stroke="#e11d48" stroke-width="2.5" marker-end="url(#sc-rose)"/>
+                            <text x="-112" y="-134" fill="#be123c" font-size="10.5" font-weight="bold">sX = (-8, 16)</text>
+                            <circle cx="0" cy="0" r="3" fill="#0f172a"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Scalar Multiplication Example</span>
+                    <span>Slide 7 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Inner Product or Dot Product -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Inner Product or Dot Product">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Operation 4</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Inner Product or Dot Product</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6">
+                        <p class="text-sm font-bold uppercase tracking-wider text-emerald-700 mb-2">1. Algebraic Definition (Component Form)</p>
+                        <p class="text-slate-700 mb-3">
+                            The inner product or dot product of the vectors $\mathbf{X} = (x_1, y_1)$ and $\mathbf{Y} = (x_2, y_2)$ is a <strong>scalar (number)</strong> defined by:
+                        </p>
+                        <div class="text-xl sm:text-2xl font-bold text-emerald-950 text-center py-2">
+                            $$\mathbf{X} \cdot \mathbf{Y} = x_1 x_2 + y_1 y_2$$
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6">
+                        <p class="text-sm font-bold uppercase tracking-wider text-indigo-700 mb-2">2. Geometric Definition (Angle Between Vectors)</p>
+                        <p class="text-slate-700 mb-3">
+                            The dot product of two vectors can also be defined in terms of the angle $\theta$ between them:
+                        </p>
+                        <div class="text-xl sm:text-2xl font-bold text-indigo-950 text-center py-2">
+                            $$\mathbf{X} \cdot \mathbf{Y} = |\mathbf{X}|\,|\mathbf{Y}| \cos\theta \quad \text{for } 0 \le \theta \le \pi$$
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-slate-800">
+                        <strong>Orthogonality Condition:</strong> It follows that two non-zero vectors $\mathbf{X}$ and $\mathbf{Y}$ are <strong>perpendicular</strong> or <strong>orthogonal</strong> if and only if $\mathbf{X} \cdot \mathbf{Y} = 0$ (since $\cos 90^\circ = 0$).
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Dot Product</span>
+                    <span>Slide 8 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Properties of Dot Product -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Properties of Dot Product">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Dot Product Rules & Generalization</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Properties of Dot Product</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                        <p class="text-slate-700 font-medium mb-4">If $\mathbf{X}$, $\mathbf{Y}$, and $\mathbf{Z}$ are vectors and $r$ is a scalar, then:</p>
+                        <ul class="space-y-3 text-base sm:text-lg text-slate-800">
+                            <li class="flex items-start gap-3">
+                                <span class="font-bold text-indigo-600">a)</span>
+                                <span>$\mathbf{X} \cdot \mathbf{X} = |\mathbf{X}|^2 \ge 0$, with equality if and only if $\mathbf{X} = \mathbf{0}$.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="font-bold text-indigo-600">b)</span>
+                                <span>$\mathbf{X} \cdot \mathbf{Y} = \mathbf{Y} \cdot \mathbf{X}$ &nbsp;<span class="text-xs text-slate-500">(Commutative Property)</span></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="font-bold text-indigo-600">c)</span>
+                                <span>$(\mathbf{X} + \mathbf{Y}) \cdot \mathbf{Z} = \mathbf{X} \cdot \mathbf{Z} + \mathbf{Y} \cdot \mathbf{Z}$ &nbsp;<span class="text-xs text-slate-500">(Distributive Property)</span></span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="font-bold text-indigo-600">d)</span>
+                                <span>$(r\mathbf{X}) \cdot \mathbf{Y} = \mathbf{X} \cdot (r\mathbf{Y}) = r(\mathbf{X} \cdot \mathbf{Y})$ &nbsp;<span class="text-xs text-slate-500">(Scalar Associativity)</span></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6">
+                        <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Generalization to $\mathbb{R}^n$</p>
+                        <p class="text-slate-700 text-sm sm:text-base mb-2">
+                            In general, if $\mathbf{X} = (x_1, x_2, \dots, x_n)$ and $\mathbf{Y} = (y_1, y_2, \dots, y_n)$ are vectors in $\mathbb{R}^n$, then their inner product is defined by:
+                        </p>
+                        <div class="text-lg sm:text-xl font-bold text-emerald-950 text-center pt-1">
+                            $$\mathbf{X} \cdot \mathbf{Y} = x_1 y_1 + x_2 y_2 + \dots + x_n y_n$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Properties of Dot Product</span>
+                    <span>Slide 9 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Dot Product Example (Completed Blank Slide) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Dot Product Angle Example (Solved)">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Dot Product — Worked Example</span>
+                        <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded">Completed Blank Slide</span>
+                    </div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
+                        What is the angle $\theta$ between $\mathbf{X} = (3, 4, 2, -1)$ and $\mathbf{Y} = (2, -1, 5, 7)$?
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 my-4">
+                    <!-- Column 1: Dot Product & Magnitude X -->
+                    <div class="space-y-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Step 1: Dot Product ($\mathbf{X} \cdot \mathbf{Y}$)</p>
+                            <div class="text-sm space-y-1.5 text-slate-800">
+                                <div>$\mathbf{X} \cdot \mathbf{Y} = x_1x_2 + y_1y_2 + z_1z_2 + w_1w_2$</div>
+                                <div>$\mathbf{X} \cdot \mathbf{Y} = 3(2) + 4(-1) + 2(5) + (-1)(7)$</div>
+                                <div>$\mathbf{X} \cdot \mathbf{Y} = 6 - 4 + 10 - 7$</div>
+                                <div class="font-bold text-indigo-900 pt-1">$\mathbf{X} \cdot \mathbf{Y} = 5$</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Step 2: Magnitude of $\mathbf{X}$</p>
+                            <div class="text-sm space-y-1.5 text-slate-800">
+                                <div>$|\mathbf{X}| = \sqrt{3^2 + 4^2 + 2^2 + (-1)^2}$</div>
+                                <div>$|\mathbf{X}| = \sqrt{9 + 16 + 4 + 1}$</div>
+                                <div class="font-bold text-indigo-900 pt-1">$|\mathbf{X}| = \sqrt{30}$</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Magnitude Y -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Step 3: Magnitude of $\mathbf{Y}$</p>
+                            <div class="text-sm space-y-2 text-slate-800">
+                                <div>$|\mathbf{Y}| = \sqrt{x_2^2 + y_2^2 + z_2^2 + w_2^2}$</div>
+                                <div>$|\mathbf{Y}| = \sqrt{2^2 + (-1)^2 + 5^2 + 7^2}$</div>
+                                <div>$|\mathbf{Y}| = \sqrt{4 + 1 + 25 + 49}$</div>
+                                <div class="font-bold text-indigo-900 pt-1">$|\mathbf{Y}| = \sqrt{79}$</div>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-white rounded-lg border border-slate-200 text-xs text-slate-600">
+                            <strong>Product of Magnitudes:</strong><br>
+                            $|\mathbf{X}||\mathbf{Y}| = \sqrt{30}\sqrt{79} = \sqrt{2370} \approx 48.683$
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Angle Between -->
+                    <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-200 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2">Step 4: Angle Between ($\theta$)</p>
+                            <div class="text-sm space-y-2 text-slate-800">
+                                <div>$\mathbf{X} \cdot \mathbf{Y} = |\mathbf{X}||\mathbf{Y}|\cos\theta$</div>
+                                <div>$5 = (\sqrt{30})(\sqrt{79})\cos\theta$</div>
+                                <div>$5 = 48.683\cos\theta$</div>
+                                <div>$\cos\theta = \dfrac{5}{48.683}$</div>
+                                <div>$\theta = \cos^{-1}\!\left(\dfrac{5}{48.683}\right)$</div>
+                            </div>
+                        </div>
+                        <div class="pt-3">
+                            <div class="answer-box w-full text-center text-base">
+                                $\theta = 84.105^\circ \approx 84.11^\circ$
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Angle Between 4D Vectors</span>
+                    <span>Slide 10 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Cross Product in R3 Definition -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[540px]" data-title="Cross Product in R3 (Definition)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Operation 5</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Cross Product in $\mathbb{R}^3$ (Vector)</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+                        If $\mathbf{X} = x_1\mathbf{i} + x_2\mathbf{j} + x_3\mathbf{k}$ and $\mathbf{Y} = y_1\mathbf{i} + y_2\mathbf{j} + y_3\mathbf{k}$ are two vectors in $\mathbb{R}^3$, then their cross product is the <strong>vector</strong> $\mathbf{X} \times \mathbf{Y}$ defined by:
+                    </p>
+
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-5 text-center">
+                        <div class="text-base sm:text-xl font-bold text-slate-900">
+                            $$\mathbf{X} \times \mathbf{Y} = (x_2 y_3 - x_3 y_2)\mathbf{i} + (x_3 y_1 - x_1 y_3)\mathbf{j} + (x_1 y_2 - x_2 y_1)\mathbf{k}$$
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center">
+                        <p class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">Determinant Form ($3 \times 3$ Matrix)</p>
+                        <div class="text-lg sm:text-2xl font-bold text-slate-900">
+                            $$\mathbf{X} \times \mathbf{Y} = \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ x_1 & x_2 & x_3 \\ y_1 & y_2 & y_3 \end{vmatrix}$$
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Cross Product Definition</span>
+                    <span>Slide 11 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Properties of Cross Product & Cyclic Method -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Properties of Cross Product & Cyclic Method">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Cross Product Identities & Unit Vectors</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Properties of Cross Product</h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center my-3">
+                    <!-- General Properties (7 cols) -->
+                    <div class="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-2 text-sm sm:text-base">
+                        <p class="font-semibold text-slate-700 mb-2">For vectors $\mathbf{X}, \mathbf{Y}, \mathbf{Z}$ and scalar $r$:</p>
+                        <div><strong>a)</strong> $\mathbf{X} \times \mathbf{Y} = -(\mathbf{Y} \times \mathbf{X})$ <span class="text-xs text-slate-500">(Anti-commutative)</span></div>
+                        <div><strong>b)</strong> $\mathbf{X} \times (\mathbf{Y} + \mathbf{Z}) = \mathbf{X} \times \mathbf{Y} + \mathbf{X} \times \mathbf{Z}$</div>
+                        <div><strong>c)</strong> $(\mathbf{X} + \mathbf{Y}) \times \mathbf{Z} = \mathbf{X} \times \mathbf{Z} + \mathbf{Y} \times \mathbf{Z}$</div>
+                        <div><strong>d)</strong> $r(\mathbf{X} \times \mathbf{Y}) = (r\mathbf{X}) \times \mathbf{Y} = \mathbf{X} \times (r\mathbf{Y})$</div>
+                        <div><strong>e)</strong> $\mathbf{X} \times \mathbf{X} = \mathbf{0}$</div>
+                        <div><strong>f)</strong> $\mathbf{0} \times \mathbf{X} = \mathbf{X} \times \mathbf{0} = \mathbf{0}$</div>
+                        <div><strong>g)</strong> $(\mathbf{X} \times \mathbf{Y}) \times \mathbf{Z} = (\mathbf{Z} \cdot \mathbf{X})\mathbf{Y} - (\mathbf{Z} \cdot \mathbf{Y})\mathbf{X}$</div>
+                    </div>
+
+                    <!-- Cyclic Method & Unit Vector Rules (5 cols) -->
+                    <div class="lg:col-span-5 bg-amber-50/60 border border-amber-200 rounded-xl p-4 flex flex-col items-center">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-2">Figure 3.2.5 — Cyclic Method</span>
+                        <!-- SVG Cyclic Circle -->
+                        <svg viewBox="-90 -90 180 180" class="w-40 h-40">
+                            <circle cx="0" cy="0" r="62" fill="none" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Counter-clockwise arrows -->
+                            <!-- Arrow near top-left pointing down-left (i -> j) -->
+                            <polyline points="-38,-56 -46,-46 -34,-44" fill="none" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Arrow near bottom pointing right (j -> k) -->
+                            <polyline points="-10,56 0,62 -10,68" fill="none" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Arrow near right pointing up (k -> i) -->
+                            <polyline points="56,8 62,-2 68,8" fill="none" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Labels -->
+                            <text x="-32" y="-68" font-size="15" font-weight="bold" fill="#0f172a">î</text>
+                            <text x="-22" y="82" font-size="15" font-weight="bold" fill="#0f172a">ĵ</text>
+                            <text x="70" y="4" font-size="15" font-weight="bold" fill="#0f172a">k̂</text>
+                        </svg>
+                        <div class="w-full text-xs sm:text-sm space-y-1 bg-white p-3 rounded-lg border border-amber-200/80 mt-2">
+                            <div><strong>a)</strong> $\mathbf{i} \times \mathbf{i} = \mathbf{j} \times \mathbf{j} = \mathbf{k} \times \mathbf{k} = \mathbf{0}$</div>
+                            <div class="grid grid-cols-2 gap-x-2 pt-1">
+                                <div><strong>b)</strong> $\mathbf{i} \times \mathbf{j} = \mathbf{k}$</div>
+                                <div><strong>e)</strong> $\mathbf{j} \times \mathbf{i} = -\mathbf{k}$</div>
+                                <div><strong>c)</strong> $\mathbf{j} \times \mathbf{k} = \mathbf{i}$</div>
+                                <div><strong>f)</strong> $\mathbf{k} \times \mathbf{j} = -\mathbf{i}$</div>
+                                <div><strong>d)</strong> $\mathbf{k} \times \mathbf{i} = \mathbf{j}$</div>
+                                <div><strong>g)</strong> $\mathbf{i} \times \mathbf{k} = -\mathbf{j}$</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Cross Product Properties</span>
+                    <span>Slide 12 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Cross Product Example (Parts a & b) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Cross Product Example (a & b)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Cross Product — Worked Example (Parts a & b)</span>
+                    <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">
+                        Given $\mathbf{X} = 2\mathbf{i} + \mathbf{j} + 2\mathbf{k}$, &nbsp;$\mathbf{Y} = 3\mathbf{i} - \mathbf{j} - 3\mathbf{k}$, &nbsp;and $\mathbf{Z} = \mathbf{i} + 2\mathbf{j} + 3\mathbf{k}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Part a) X x Y -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-indigo-700">a) Find $\mathbf{X} \times \mathbf{Y}$</p>
+                            <div>
+                                $$\mathbf{X} \times \mathbf{Y} = \begin{vmatrix} + & - & + \\ \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 2 & 1 & 2 \\ 3 & -1 & -3 \end{vmatrix}$$
+                            </div>
+                            <div>
+                                $$= \mathbf{i}\begin{vmatrix} 1 & 2 \\ -1 & -3 \end{vmatrix} - \mathbf{j}\begin{vmatrix} 2 & 2 \\ 3 & -3 \end{vmatrix} + \mathbf{k}\begin{vmatrix} 2 & 1 \\ 3 & -1 \end{vmatrix}$$
+                            </div>
+                            <div>$= \mathbf{i}[(-3) - (-2)] - \mathbf{j}[(-6) - 6] + \mathbf{k}[(-2) - 3]$</div>
+                            <div>$= \mathbf{i}(-1) - \mathbf{j}(-12) + \mathbf{k}(-5)$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$\mathbf{X} \times \mathbf{Y} = -\mathbf{i} + 12\mathbf{j} - 5\mathbf{k}$</div>
+                        </div>
+                    </div>
+
+                    <!-- Part b) Y x Z -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-indigo-700">b) Find $\mathbf{Y} \times \mathbf{Z}$</p>
+                            <div>
+                                $$\mathbf{Y} \times \mathbf{Z} = \begin{vmatrix} + & - & + \\ \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 3 & -1 & -3 \\ 1 & 2 & 3 \end{vmatrix}$$
+                            </div>
+                            <div>
+                                $$= \mathbf{i}\begin{vmatrix} -1 & -3 \\ 2 & 3 \end{vmatrix} - \mathbf{j}\begin{vmatrix} 3 & -3 \\ 1 & 3 \end{vmatrix} + \mathbf{k}\begin{vmatrix} 3 & -1 \\ 1 & 2 \end{vmatrix}$$
+                            </div>
+                            <div>$= \mathbf{i}[(-3) - (-6)] - \mathbf{j}[9 - (-3)] + \mathbf{k}[6 - (-1)]$</div>
+                            <div>$= \mathbf{i}(3) - \mathbf{j}(12) + \mathbf{k}(7)$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$\mathbf{Y} \times \mathbf{Z} = 3\mathbf{i} - 12\mathbf{j} + 7\mathbf{k}$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Cross Product Example (a & b)</span>
+                    <span>Slide 13 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 14: Cross Product Example (Parts c & d) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Cross Product Example (c & d)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Cross Product — Worked Example (Parts c & d)</span>
+                    <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">
+                        Given $\mathbf{X} = 2\mathbf{i} + \mathbf{j} + 2\mathbf{k}$, &nbsp;$\mathbf{Y} = 3\mathbf{i} - \mathbf{j} - 3\mathbf{k}$, &nbsp;and $\mathbf{Z} = \mathbf{i} + 2\mathbf{j} + 3\mathbf{k}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Part c) X x Z -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-indigo-700">c) Find $\mathbf{X} \times \mathbf{Z}$</p>
+                            <div>
+                                $$\mathbf{X} \times \mathbf{Z} = \begin{vmatrix} + & - & + \\ \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 2 & 1 & 2 \\ 1 & 2 & 3 \end{vmatrix}$$
+                            </div>
+                            <div>
+                                $$= \mathbf{i}\begin{vmatrix} 1 & 2 \\ 2 & 3 \end{vmatrix} - \mathbf{j}\begin{vmatrix} 2 & 2 \\ 1 & 3 \end{vmatrix} + \mathbf{k}\begin{vmatrix} 2 & 1 \\ 1 & 2 \end{vmatrix}$$
+                            </div>
+                            <div>$= \mathbf{i}(3 - 4) - \mathbf{j}(6 - 2) + \mathbf{k}(4 - 1)$</div>
+                            <div>$= \mathbf{i}(-1) - \mathbf{j}(4) + \mathbf{k}(3)$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$\mathbf{X} \times \mathbf{Z} = -\mathbf{i} - 4\mathbf{j} + 3\mathbf{k}$</div>
+                        </div>
+                    </div>
+
+                    <!-- Part d) (X x Y) . Z -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-emerald-700">d) Find $(\mathbf{X} \times \mathbf{Y}) \cdot \mathbf{Z}$ <span class="text-xs font-normal text-slate-500">(Scalar Triple Product)</span></p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1">
+                                <div>From (a): $\mathbf{X} \times \mathbf{Y} = -\mathbf{i} + 12\mathbf{j} - 5\mathbf{k} = (-1, 12, -5)$</div>
+                                <div>Given: $\mathbf{Z} = \mathbf{i} + 2\mathbf{j} + 3\mathbf{k} = (1, 2, 3)$</div>
+                            </div>
+                            <div>$(\mathbf{X} \times \mathbf{Y}) \cdot \mathbf{Z} = (-1)(1) + (12)(2) + (-5)(3)$</div>
+                            <div>$= -1 + 24 + (-15)$</div>
+                            <div>$= -16 + 24$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$(\mathbf{X} \times \mathbf{Y}) \cdot \mathbf{Z} = 8$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Cross Product Example (c & d)</span>
+                    <span>Slide 14 of 15</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 15: Cross Product Example (Parts e & f) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[540px]" data-title="Cross Product Example (e & f)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Cross Product — Worked Example (Parts e & f)</span>
+                    <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">
+                        Given $\mathbf{X} = 2\mathbf{i} + \mathbf{j} + 2\mathbf{k}$, &nbsp;$\mathbf{Y} = 3\mathbf{i} - \mathbf{j} - 3\mathbf{k}$, &nbsp;and $\mathbf{Z} = \mathbf{i} + 2\mathbf{j} + 3\mathbf{k}$.
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-3">
+                    <!-- Part e) X . (Y x Z) -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-emerald-700">e) Find $\mathbf{X} \cdot (\mathbf{Y} \times \mathbf{Z})$</p>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs sm:text-sm space-y-1">
+                                <div>Given: $\mathbf{X} = 2\mathbf{i} + \mathbf{j} + 2\mathbf{k} = (2, 1, 2)$</div>
+                                <div>From (b): $\mathbf{Y} \times \mathbf{Z} = 3\mathbf{i} - 12\mathbf{j} + 7\mathbf{k} = (3, -12, 7)$</div>
+                            </div>
+                            <div>$\mathbf{X} \cdot (\mathbf{Y} \times \mathbf{Z}) = (2)(3) + (1)(-12) + (2)(7)$</div>
+                            <div>$= 6 + (-12) + 14$</div>
+                            <div>$= 20 - 12$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$\mathbf{X} \cdot (\mathbf{Y} \times \mathbf{Z}) = 8$</div>
+                        </div>
+                    </div>
+
+                    <!-- Part f) X x (Y x Z) -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-indigo-700">f) Find $\mathbf{X} \times (\mathbf{Y} \times \mathbf{Z})$ <span class="text-xs font-normal text-slate-500">(Vector Triple Product)</span></p>
+                            <div>
+                                $$\mathbf{X} \times (\mathbf{Y} \times \mathbf{Z}) = \begin{vmatrix} + & - & + \\ \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 2 & 1 & 2 \\ 3 & -12 & 7 \end{vmatrix}$$
+                            </div>
+                            <div>
+                                $$= \mathbf{i}\begin{vmatrix} 1 & 2 \\ -12 & 7 \end{vmatrix} - \mathbf{j}\begin{vmatrix} 2 & 2 \\ 3 & 7 \end{vmatrix} + \mathbf{k}\begin{vmatrix} 2 & 1 \\ 3 & -12 \end{vmatrix}$$
+                            </div>
+                            <div>$= \mathbf{i}[7 - (-24)] - \mathbf{j}(14 - 6) + \mathbf{k}[(-24) - 3]$</div>
+                            <div>$= \mathbf{i}(31) - \mathbf{j}(8) + \mathbf{k}(-27)$</div>
+                        </div>
+                        <div>
+                            <div class="answer-box text-base">$\mathbf{X} \times (\mathbf{Y} \times \mathbf{Z}) = 31\mathbf{i} - 8\mathbf{j} - 27\mathbf{k}$</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.2 Vector Operations — Cross Product Example (e & f)</span>
+                    <span>Slide 15 of 15</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <footer id="bottom-controls" class="bg-white border-t border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky bottom-0 z-30">
+        <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Progress Indicator -->
+        <div class="flex flex-col items-center gap-1.5 w-1/2 max-w-xs">
+            <div class="text-xs font-semibold text-slate-600" id="slide-counter">Slide 1 / 15</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 6.66%"></div>
+            </div>
+        </div>
+
+        <button id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-sm">
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </footer>
+
+    <!-- Slide Overview / Jump Modal -->
+    <div id="overview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Jump to Slide</h3>
+                <button onclick="toggleOverview()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="overview-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        // Render KaTeX math expressions cleanly on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            buildOverviewGrid();
+            updateUI();
+        });
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            updateUI();
+        }
+
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+        }
+
+        function updateUI() {
+            document.getElementById('slide-counter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Highlight active item in overview modal
+            document.querySelectorAll('.overview-item').forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50', 'text-indigo-900');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50', 'text-indigo-900');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overview-grid');
+            grid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+                const btn = document.createElement('button');
+                btn.className = 'overview-item text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${idx + 1}</span>
+                    <span class="text-sm font-semibold leading-snug">${title}</span>
+                `;
+                btn.onclick = () => {
+                    showSlide(idx);
+                    toggleOverview();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overview-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // Keyboard navigation (Left/Right Arrows, Escape for modal)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('overview-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>

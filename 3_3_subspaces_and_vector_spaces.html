@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.3 Subspaces and Vector Spaces — Interactive Lecture Deck</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX for crisp mathematical typography -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .slide-container {
+            display: none;
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .slide-container.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .conclusion-box {
+            border: 2px solid #1e3a8a;
+            background-color: #eff6ff;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #1e3a8a;
+            box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
+        }
+        .conclusion-box-no {
+            border: 2px solid #be123c;
+            background-color: #fff1f2;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            display: inline-block;
+            font-weight: 600;
+            color: #9f1239;
+            box-shadow: 0 2px 6px rgba(190, 18, 60, 0.08);
+        }
+        .katex {
+            font-size: 1.04em;
+        }
+        /* Print styles so each slide prints cleanly on one page */
+        @media print {
+            body {
+                background: white !important;
+                overflow: visible !important;
+            }
+            #top-nav, #course-nav, #bottom-controls, #overview-modal {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                display: block !important;
+            }
+            .slide-container {
+                display: flex !important;
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 20px;
+                min-height: 92vh;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Bar -->
+    <header id="top-nav" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <div class="flex items-center gap-3">
+            <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-md tracking-wide">SECTION 3.3</span>
+            <h1 class="font-bold text-slate-800 text-sm sm:text-base truncate">Subspaces and Vector Spaces</h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="toggleOverview()" class="px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>All Slides</span>
+            </button>
+            <button onclick="window.print()" class="hidden sm:flex px-3 py-1.5 text-sm font-medium text-blue-900 bg-blue-50 hover:bg-blue-100 rounded-lg transition items-center gap-1.5" title="Print or Save as PDF">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                <span>Print / PDF</span>
+            </button>
+        </div>
+    </header>
+
+    <nav id="course-nav" aria-label="Course sections" class="bg-white border-b border-slate-200 px-4 sm:px-8 py-2 overflow-x-auto">
+        <div class="mx-auto flex min-w-max items-center gap-2 text-sm">
+            <a href="index.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">Course home</a>
+            <a href="3_1_vectors_in_euclidean_spaces.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.1 Vectors</a>
+            <a href="3_2_vector_operations.html" class="rounded-lg px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-100">3.2 Operations</a>
+            <a href="3_3_subspaces_and_vector_spaces.html" aria-current="page" class="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-900">3.3 Spaces</a>
+        </div>
+    </nav>
+
+    <!-- Main Slide Stage -->
+    <main class="flex-grow flex items-center justify-center p-3 sm:p-6 md:p-8">
+        <div class="w-full max-w-5xl">
+
+            <!-- SLIDE 1: Title Slide -->
+            <section class="slide-container active flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Title & Overview">
+                <div class="border-l-4 border-blue-900 pl-5 py-1">
+                    <p class="text-blue-800 font-semibold uppercase tracking-widest text-xs sm:text-sm mb-2">Linear Algebra & Vector Spaces</p>
+                    <h2 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">3.3 Subspaces and Vector Spaces</h2>
+                    <p class="text-slate-500 text-base sm:text-lg mt-3">Subspaces of $\mathbb{R}^n$, Vector Space Axioms, and Subspace Proofs</p>
+                </div>
+
+                <div class="my-8 bg-slate-50 rounded-xl p-6 sm:p-8 border border-slate-200/90">
+                    <h3 class="text-xs sm:text-sm font-bold text-slate-500 uppercase tracking-widest mb-5">Lecture Roadmap</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="flex items-center gap-3.5 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <div class="font-bold text-slate-800">Subspaces of $\mathbb{R}^n$</div>
+                                <div class="text-xs text-slate-500">Closure properties & the 3 subspace tests ($S_1, S_2, S_3$)</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3.5 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <div class="font-bold text-slate-800">Subspace Proofs & Counterexamples</div>
+                                <div class="text-xs text-slate-500">Proving & disproving subsets in $\mathbb{R}^3$</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3.5 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-slate-700 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <div class="font-bold text-slate-800">General Vector Spaces</div>
+                                <div class="text-xs text-slate-500">Formal definition & the 10 vector space axioms</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3.5 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold flex items-center justify-center shrink-0">4</span>
+                            <div>
+                                <div class="font-bold text-slate-800">Solved Practice Problems (1 – 9)</div>
+                                <div class="text-xs text-slate-500">Complete step-by-step derivations & classifications</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>Complete Lecture Notes & Solved Proofs</span>
+                    <span>Slide 1 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 2: Subspaces of Rn (Introduction & Closure) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Subspaces of Rn (Closure)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Foundations</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Subspaces of $\mathbb{R}^n$</h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <p class="text-base sm:text-lg text-slate-700 leading-relaxed">
+                        The vector space $\mathbb{R}^n$ is a set of elements called <strong>vectors</strong>, in which operations of addition and scalar multiplication have been defined. Observe that if we add two elements of $\mathbb{R}^n$, we get an element of $\mathbb{R}^n$.
+                    </p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Illustrative Examples in $\mathbb{R}^3$</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="text-xs font-bold text-blue-800 mb-1">a) Vector Addition</div>
+                                <div class="text-base font-semibold text-slate-900 mb-1">$(1, 2, 5) + (3, 1, 7) = (4, 3, 12)$</div>
+                                <div class="text-sm text-emerald-700 font-medium">$\implies \mathbb{R}^3$ is <strong>closed under addition</strong>.</div>
+                            </div>
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                                <div class="text-xs font-bold text-blue-800 mb-1">b) Scalar Multiplication</div>
+                                <div class="text-base font-semibold text-slate-900 mb-1">$3(1, 2, 5) = (3, 6, 15)$</div>
+                                <div class="text-sm text-emerald-700 font-medium">$\implies \mathbb{R}^3$ is <strong>closed under scalar multiplication</strong>.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50/80 border-l-4 border-blue-900 p-5 rounded-r-xl">
+                        <p class="text-xs font-bold uppercase tracking-widest text-blue-900 mb-1">Definition</p>
+                        <p class="text-base sm:text-lg text-slate-800 leading-relaxed">
+                            A nonempty subset of the vector space $\mathbb{R}^n$ forms a <strong>subspace</strong> of $\mathbb{R}^n$ if it is closed under addition and under scalar multiplication. <em>A subspace is a vector space in its own right.</em>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Subspaces of Rn</span>
+                    <span>Slide 2 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 3: Three Conditions for a Subspace of Rn -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Three Subspace Conditions (S1, S2, S3)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Subspace Criterion</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Three Conditions for a Subspace of $\mathbb{R}^n$</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
+                        <p class="text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Formal Definition (Subspace Test)</p>
+                        <p class="text-lg sm:text-xl font-medium leading-relaxed">
+                            A set $U$ of vectors in $\mathbb{R}^n$ is a <strong>subspace of $\mathbb{R}^n$</strong> <strong>iff</strong> (if and only if) all three conditions hold:
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold text-sm shrink-0">$S_1$</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Zero Vector Property</div>
+                                <div class="text-slate-700 text-base mt-0.5">The <u>zero vector</u> is in $U$: &nbsp;$\mathbf{0} \in U$.</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold text-sm shrink-0">$S_2$</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Closure under Vector Addition</div>
+                                <div class="text-slate-700 text-base mt-0.5">If $\mathbf{X} \in U$ and $\mathbf{Y} \in U$, then $\underline{\mathbf{X} + \mathbf{Y}} \in U$.</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                            <span class="px-3 py-1.5 rounded-lg bg-blue-900 text-white font-bold text-sm shrink-0">$S_3$</span>
+                            <div>
+                                <div class="font-bold text-slate-900 text-base sm:text-lg">Closure under Scalar Multiplication</div>
+                                <div class="text-slate-700 text-base mt-0.5">If $\mathbf{X} \in U$ and $r \in \mathbb{R}$ is any real scalar, then $\underline{r\mathbf{X}} \in U$.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Subspace Conditions</span>
+                    <span>Slide 3 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 4: Example 1 (Proving a Subspace in R3) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Example 1: Proving a Subspace">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Example 1 — Subspace Proof</span>
+                    <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
+                        Let $U$ be the subset of $\mathbb{R}^3$ consisting of all vectors of the form $(a, 0, 0)$. Show that $U$ is a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-4 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- S1 -->
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_1$: Zero Vector ($\mathbf{0} \in U$)</div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-1.5">
+                                <div>Set $(a, 0, 0) = (0, 0, 0)$</div>
+                                <div>$\implies a = 0,\; 0 = 0,\; 0 = 0$</div>
+                                <div>Thus, $(0, 0, 0) \in U$.</div>
+                                <div class="text-emerald-700 font-semibold pt-1">$\therefore \text{Zero vector} \in U$</div>
+                            </div>
+                        </div>
+
+                        <!-- S2 -->
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_2$: Addition ($\mathbf{X} + \mathbf{Y} \in U$)</div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-1.5">
+                                <div>Let $\mathbf{X} = (a, 0, 0) \in U$ and $\mathbf{Y} = (b, 0, 0) \in U$.</div>
+                                <div>$\mathbf{X} + \mathbf{Y} = (a, 0, 0) + (b, 0, 0)$</div>
+                                <div>$= (a + b,\; 0 + 0,\; 0 + 0)$</div>
+                                <div>$= (a + b,\; 0,\; 0)$</div>
+                                <div class="text-emerald-700 font-semibold pt-1">$\therefore (a + b, 0, 0) \in U$ <span class="text-xs font-normal text-slate-500">($a+b \in \mathbb{R}$)</span></div>
+                            </div>
+                        </div>
+
+                        <!-- S3 -->
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_3$: Scalar Mult. ($r\mathbf{X} \in U$)</div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-1.5">
+                                <div>Let $\mathbf{X} = (a, 0, 0) \in U$ and let $r \in \mathbb{R}$ be any scalar.</div>
+                                <div>$r\mathbf{X} = r(a, 0, 0)$</div>
+                                <div>$= (ra,\; 0,\; 0)$</div>
+                                <div class="text-emerald-700 font-semibold pt-1">$\therefore (ra, 0, 0) \in U$ <span class="text-xs font-normal text-slate-500">($ra \in \mathbb{R}$)</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 text-center sm:text-left">
+                        <div class="conclusion-box text-base sm:text-lg">
+                            Conclusion: $U$ is closed under addition and scalar multiplication. Thus, $U$ is a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Example 1</span>
+                    <span>Slide 4 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 5: Example 2 (Disproving a Subspace - Non-Linear Component) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Example 2: Non-Linear Component">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Example 2 — Counterexample Proof</span>
+                    <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
+                        Let $W$ be the set of vectors of the form $(a, a^2, b)$. Show that $W$ is <u>not</u> a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-4 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <!-- S1 Check -->
+                        <div class="md:col-span-4 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">$S_1$: Zero Vector Check</div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-1.5">
+                                <div>Set $(a, a^2, b) = (0, 0, 0)$</div>
+                                <div>$a = 0,\; a^2 = 0,\; b = 0$</div>
+                                <div class="text-emerald-700 font-medium pt-1">$\mathbf{0} = (0, 0, 0) \in W$ holds, so we proceed to check $S_2$.</div>
+                            </div>
+                        </div>
+
+                        <!-- S2 Failure -->
+                        <div class="md:col-span-8 bg-rose-50/50 p-5 rounded-xl border border-rose-200 space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-rose-800">$S_2$: Closure under Addition Fails</div>
+                            <div class="text-sm sm:text-base text-slate-800 space-y-2">
+                                <div>Let $\mathbf{X} = (a, a^2, b) \in W$ and $\mathbf{Y} = (c, c^2, d) \in W$.</div>
+                                <div>$$\mathbf{X} + \mathbf{Y} = (a, a^2, b) + (c, c^2, d) = (a + c,\; a^2 + c^2,\; b + d)$$</div>
+                                <div>For $\mathbf{X} + \mathbf{Y}$ to belong to $W$, its 2nd component would need to be $(a + c)^2$. However, by inspection:</div>
+                                <div class="font-semibold text-rose-900">$$(a + c)^2 = a^2 + 2ac + c^2 \neq a^2 + c^2 \quad (\text{in general})$$</div>
+                                <div>Therefore, $(a + c,\; a^2 + c^2,\; b + d) \notin W$.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <div class="conclusion-box-no text-base sm:text-lg">
+                            $\therefore W$ is not closed under addition. Thus, $W$ is not a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Example 2</span>
+                    <span>Slide 5 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 6: Example 3 (Disproving a Subspace - Missing Zero Vector) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Example 3: Missing Zero Vector">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-rose-700">Example 3 — Counterexample Proof</span>
+                    <h2 class="text-lg sm:text-2xl font-bold text-slate-900 mt-1">
+                        Let $W$ be the set of vectors of the form $(a, a, a + 2)$. Show that $W$ is <u>not</u> a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-auto space-y-5">
+                    <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-6 sm:p-8 space-y-4">
+                        <div class="text-xs font-bold uppercase tracking-wider text-rose-800">$S_1$: Testing Whether the Zero Vector $(0, 0, 0) \in W$</div>
+                        <p class="text-base sm:text-lg text-slate-800">
+                            Suppose $(0, 0, 0)$ is an element of $W$. Equating $(a, a, a + 2)$ to $(0, 0, 0)$:
+                        </p>
+                        <div class="text-lg sm:text-xl font-bold text-slate-900 text-center py-2">
+                            $$(a, a, a + 2) = (0, 0, 0)$$
+                        </div>
+                        <p class="text-base text-slate-800">
+                            Equating the corresponding components yields the linear system:
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center font-semibold text-base">
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">1st component: $a = 0$</div>
+                            <div class="bg-white p-3 rounded-lg border border-slate-200">2nd component: $a = 0$</div>
+                            <div class="bg-white p-3 rounded-lg border border-rose-300 text-rose-800">3rd component: $a + 2 = 0 \implies a = -2$</div>
+                        </div>
+                        <p class="text-base text-slate-700">
+                            Since $a$ cannot simultaneously equal $0$ and $-2$, the linear system has <strong>no solution</strong>. Hence, $\mathbf{0} \notin W$.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="conclusion-box-no text-base sm:text-lg">
+                            $\therefore \mathbf{0} \notin W$, so $W$ is not a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Example 3</span>
+                    <span>Slide 6 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 7: General Vector Space & The 10 Axioms -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Vector Space & The 10 Axioms">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">General Algebraic Structure</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Vector Space & The 10 Axioms</h2>
+                </div>
+
+                <div class="my-3 space-y-4">
+                    <div class="bg-blue-50/70 border-l-4 border-blue-900 p-4 rounded-r-xl text-sm sm:text-base text-slate-800">
+                        <strong>Definition:</strong> A <strong>vector space</strong> is a nonempty set $V$ of objects, called <em>vectors</em>, on which are defined two operations—addition and multiplication by scalars (real numbers)—subject to the <strong>ten axioms</strong> below for all $\mathbf{u}, \mathbf{v}, \mathbf{w} \in V$ and all scalars $c, d \in \mathbb{R}$:
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm sm:text-base">
+                        <!-- Addition Axioms (1-5) -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">Vector Addition Axioms</div>
+                            <div><strong>1.</strong> $\mathbf{u} + \mathbf{v} \in V$ <span class="text-xs text-slate-500">(Closure under addition)</span></div>
+                            <div><strong>2.</strong> $\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}$ <span class="text-xs text-slate-500">(Commutativity)</span></div>
+                            <div><strong>3.</strong> $(\mathbf{u} + \mathbf{v}) + \mathbf{w} = \mathbf{u} + (\mathbf{v} + \mathbf{w})$ <span class="text-xs text-slate-500">(Associativity)</span></div>
+                            <div><strong>4.</strong> There is a zero vector $\mathbf{0} \in V$ such that $\mathbf{u} + \mathbf{0} = \mathbf{u}$ <span class="text-xs text-slate-500">(Additive identity)</span></div>
+                            <div><strong>5.</strong> For each $\mathbf{u} \in V$, there is $-\mathbf{u} \in V$ such that $\mathbf{u} + (-\mathbf{u}) = \mathbf{0}$ <span class="text-xs text-slate-500">(Additive inverse)</span></div>
+                        </div>
+
+                        <!-- Scalar Multiplication Axioms (6-10) -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                            <div class="text-xs font-bold uppercase tracking-wider text-emerald-800">Scalar Multiplication Axioms</div>
+                            <div><strong>6.</strong> $c\mathbf{u} \in V$ <span class="text-xs text-slate-500">(Closure under scalar mult.)</span></div>
+                            <div><strong>7.</strong> $c(\mathbf{u} + \mathbf{v}) = c\mathbf{u} + c\mathbf{v}$ <span class="text-xs text-slate-500">(Distributivity over vector add.)</span></div>
+                            <div><strong>8.</strong> $(c + d)\mathbf{u} = c\mathbf{u} + d\mathbf{u}$ <span class="text-xs text-slate-500">(Distributivity over scalar add.)</span></div>
+                            <div><strong>9.</strong> $c(d\mathbf{u}) = (cd)\mathbf{u}$ <span class="text-xs text-slate-500">(Associativity of scalar mult.)</span></div>
+                            <div><strong>10.</strong> $1\mathbf{u} = \mathbf{u}$ <span class="text-xs text-slate-500">(Scalar multiplicative identity)</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Vector Space Axioms</span>
+                    <span>Slide 7 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 8: Vector Subspace Definition (General Vector Space V) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-12 min-h-[550px]" data-title="Vector Subspace Definition (General V)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Subspaces of General Vector Spaces</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1">Vector Subspace Definition</h2>
+                </div>
+
+                <div class="my-auto space-y-6">
+                    <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-md">
+                        <p class="text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Definition</p>
+                        <p class="text-lg sm:text-xl font-medium leading-relaxed">
+                            A <strong>subspace</strong> of a vector space $V$ is a subset $H$ of $V$ that has three properties:
+                        </p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4 bg-blue-50/60 p-5 rounded-xl border border-blue-200">
+                            <span class="w-8 h-8 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                            <div class="text-base sm:text-lg text-slate-800">
+                                The <strong>zero vector</strong>, $\mathbf{0}$, of $V$ is in $H$ &nbsp;($\mathbf{0} \in H$).
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-blue-50/60 p-5 rounded-xl border border-blue-200">
+                            <span class="w-8 h-8 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                            <div class="text-base sm:text-lg text-slate-800">
+                                $H$ is <strong>closed under vector addition</strong>. That is, for each $\mathbf{u}$ and $\mathbf{v}$ in $H$, the sum $\mathbf{u} + \mathbf{v}$ is in $H$.
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4 bg-blue-50/60 p-5 rounded-xl border border-blue-200">
+                            <span class="w-8 h-8 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                            <div class="text-base sm:text-lg text-slate-800">
+                                $H$ is <strong>closed under multiplication by scalars</strong>. That is, for each $\mathbf{u}$ in $H$ and each scalar $c$, the vector $c\mathbf{u}$ is in $H$.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — General Subspace Definition</span>
+                    <span>Slide 8 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9: Example 4 (Parametric Column Vector Subspace in R3) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Example 4: Parametric Column Vector">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Example 4 — Column Vector Subspace Proof</span>
+                    <h2 class="text-base sm:text-xl font-bold text-slate-900 mt-1">
+                        Show that $W = \left\{ \begin{bmatrix} a + 2b \\ a - b \\ 3b \end{bmatrix} \,\middle|\, a, b \in \mathbb{R} \right\}$ is a subspace of $\mathbb{R}^3$.
+                    </h2>
+                </div>
+
+                <div class="my-3 space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- S1 -->
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_1$: Zero Vector ($\mathbf{0} \in W$)</div>
+                            <div class="text-sm text-slate-800 space-y-2">
+                                <div>Let $a = 0$ and $b = 0$:</div>
+                                <div class="text-center">
+                                    $$\begin{bmatrix} 0 + 2(0) \\ 0 - 0 \\ 3(0) \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \in W$$
+                                </div>
+                                <div class="text-emerald-700 font-semibold">$\therefore \text{Zero vector} \in W$</div>
+                            </div>
+                        </div>
+
+                        <!-- S2 -->
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_2$: Closure under Addition</div>
+                            <div class="text-sm text-slate-800 space-y-2">
+                                <div>Let $\mathbf{u} = \begin{bmatrix} a_1 + 2b_1 \\ a_1 - b_1 \\ 3b_1 \end{bmatrix}, \mathbf{v} = \begin{bmatrix} a_2 + 2b_2 \\ a_2 - b_2 \\ 3b_2 \end{bmatrix} \in W$.</div>
+                                <div class="text-center">
+                                    $$\mathbf{u} + \mathbf{v} = \begin{bmatrix} (a_1 + a_2) + 2(b_1 + b_2) \\ (a_1 + a_2) - (b_1 + b_2) \\ 3(b_1 + b_2) \end{bmatrix} \in W$$
+                                </div>
+                                <div class="text-xs text-slate-600">Since $a = a_1 + a_2 \in \mathbb{R}$ and $b = b_1 + b_2 \in \mathbb{R}$.</div>
+                            </div>
+                        </div>
+
+                        <!-- S3 -->
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                            <div class="text-xs font-bold uppercase tracking-wider text-blue-900">$S_3$: Scalar Multiplication</div>
+                            <div class="text-sm text-slate-800 space-y-2">
+                                <div>Let $r \in \mathbb{R}$ be any scalar:</div>
+                                <div class="text-center">
+                                    $$r\mathbf{u} = r\begin{bmatrix} a + 2b \\ a - b \\ 3b \end{bmatrix} = \begin{bmatrix} ra + 2rb \\ ra - rb \\ 3rb \end{bmatrix} \in W$$
+                                </div>
+                                <div class="text-xs text-slate-600">Since $ra \in \mathbb{R}$ and $rb \in \mathbb{R}$.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="conclusion-box text-base sm:text-lg">
+                            $\therefore W$ is a subspace of $\mathbb{R}^3$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Example 4</span>
+                    <span>Slide 9 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 10: Practice Problems (Items 1 - 4) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Practice Problems (Items 1 – 4)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Practice Exercises (1 – 4)</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Tell whether each of the following is a vector subspace or not, with full justification:
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+                    <!-- Item 1 -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-900">1. Is $(3, 4, 2)$ in $\mathbb{R}^3$?</div>
+                        <div class="text-sm text-slate-700 leading-relaxed">
+                            <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-xs mr-1">YES</span>
+                            $(3, 4, 2)$ is a vector belonging to $\mathbb{R}^3$ because it is an ordered triple of real numbers. <em>(Note: As a single vector rather than a set containing $\mathbf{0}$, it is an element of $\mathbb{R}^3$, not a subspace itself.)</em>
+                        </div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-900">2. Is $\mathbb{R}^3$ a subspace of $\mathbb{R}^2$?</div>
+                        <div class="text-sm text-slate-700 leading-relaxed">
+                            <span class="inline-block bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded text-xs mr-1">NO</span>
+                            $\mathbb{R}^3$ is not even a subset of $\mathbb{R}^2$. Vectors in $\mathbb{R}^3$ have 3 components, whereas vectors in $\mathbb{R}^2$ have 2 components.
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-900">3. Let $H = \{(-2, 4, 3)\}$. Is $H$ a subspace of $\mathbb{R}^3$?</div>
+                        <div class="text-sm text-slate-700 leading-relaxed">
+                            <span class="inline-block bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded text-xs mr-1">NO</span>
+                            $H$ does not contain the zero vector $(0, 0, 0)$ since $-2 \neq 0$, $4 \neq 0$, and $3 \neq 0$ (fails $S_1$).
+                        </div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-2">
+                        <div class="font-bold text-slate-900">4. Is $H = \left\{ \begin{bmatrix} 2t \\ 0 \\ t \end{bmatrix} \,\middle|\, t \in \mathbb{R} \right\}$ a subspace of $\mathbb{R}^3$?</div>
+                        <div class="text-sm text-slate-700 space-y-1">
+                            <div>
+                                <span class="inline-block bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-xs mr-1">YES</span>
+                                Satisfies all three subspace conditions:
+                            </div>
+                            <ul class="list-disc list-inside text-xs sm:text-sm space-y-1 pl-1">
+                                <li>$t = 0 \implies \mathbf{0} \in H$.</li>
+                                <li>$\begin{bmatrix} 2t_1 \\ 0 \\ t_1 \end{bmatrix} + \begin{bmatrix} 2t_2 \\ 0 \\ t_2 \end{bmatrix} = \begin{bmatrix} 2(t_1 + t_2) \\ 0 \\ t_1 + t_2 \end{bmatrix} \in H$.</li>
+                                <li>$r\begin{bmatrix} 2t \\ 0 \\ t \end{bmatrix} = \begin{bmatrix} 2(rt) \\ 0 \\ rt \end{bmatrix} \in H$.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Practice (1 – 4)</span>
+                    <span>Slide 10 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 11: Practice Problems (Items 5 - 6) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Practice Problems (Items 5 – 6)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Practice Exercises (5 – 6)</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Tell whether each of the following is a vector subspace of $\mathbb{R}^3$ or not:
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Item 5 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-slate-900">
+                                5. Is $H = \left\{ \begin{bmatrix} 2a + b \\ 3b \\ a + 2b \end{bmatrix} \,\middle|\, a, b \in \mathbb{R} \right\}$ a subspace of $\mathbb{R}^3$?
+                            </p>
+                            <p class="text-slate-700">We can rewrite any vector in $H$ as a linear combination (span) of two fixed vectors:</p>
+                            <div class="text-center bg-white p-3 rounded-lg border border-slate-200">
+                                $$\begin{bmatrix} 2a + b \\ 3b \\ a + 2b \end{bmatrix} = a\begin{bmatrix} 2 \\ 0 \\ 1 \end{bmatrix} + b\begin{bmatrix} 1 \\ 3 \\ 2 \end{bmatrix}$$
+                            </div>
+                            <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">
+                                <li><strong>Zero vector:</strong> $a = 0, b = 0 \implies \mathbf{0} \in H$.</li>
+                                <li><strong>Closure:</strong> Adding two vectors or multiplying by $r$ preserves the linear combination $a'\mathbf{v}_1 + b'\mathbf{v}_2 \in H$.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <div class="conclusion-box text-sm sm:text-base">Yes — Subspace (Span of two vectors)</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 6 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-slate-900">
+                                6. Is $H = \left\{ \begin{bmatrix} 2a \\ 3 \\ a + 2 \end{bmatrix} \,\middle|\, a \in \mathbb{R} \right\}$ a subspace of $\mathbb{R}^3$?
+                            </p>
+                            <p class="text-slate-700">Check $S_1$ by equating to the zero vector $\mathbf{0} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}$:</p>
+                            <div class="bg-white p-3 rounded-lg border border-rose-200 space-y-1 text-xs sm:text-sm">
+                                <div>• 1st row: $2a = 0 \implies a = 0$</div>
+                                <div class="text-rose-700 font-bold">• 2nd row: $3 \neq 0$ (Second component is always 3!)</div>
+                                <div class="text-rose-700 font-bold">• 3rd row: $a + 2 = 0 \implies a = -2$</div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700">Inconsistent system and constant non-zero 2nd entry $\implies \mathbf{0} \notin H$.</p>
+                        </div>
+                        <div>
+                            <div class="conclusion-box-no text-sm sm:text-base">No — Second component is always 3 ($\mathbf{0} \notin H$)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Practice (5 – 6)</span>
+                    <span>Slide 11 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 12: Practice Problems (Item 7: Five Subsets of R3) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Practice Problem 7: Five Subsets of R3">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Practice Exercise 7</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Which of the following are subspaces of $\mathbb{R}^3$? Give reasons.
+                    </h2>
+                </div>
+
+                <div class="my-3 space-y-2.5 text-sm sm:text-base">
+                    <!-- 7a -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="font-semibold text-slate-900">a) All vectors of the form $(a, b, 0)$</div>
+                        <div class="text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium">
+                            <strong>Yes</strong> — Satisfies all three subspace conditions ($S_1, S_2, S_3$).
+                        </div>
+                    </div>
+
+                    <!-- 7b -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="font-semibold text-slate-900">b) All vectors of the form $(a, 1, 1)$</div>
+                        <div class="text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium">
+                            <strong>No</strong> — Does not contain $\mathbf{0} = (0, 0, 0)$ since $1 \neq 0$.
+                        </div>
+                    </div>
+
+                    <!-- 7c -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="font-semibold text-slate-900">c) All vectors of the form $(a, b, c)$, where $b = a + c$</div>
+                        <div class="text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium">
+                            <strong>Yes</strong> — Homogeneous linear equation ($a - b + c = 0$); passes $S_1, S_2, S_3$.
+                        </div>
+                    </div>
+
+                    <!-- 7d -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="font-semibold text-slate-900">d) All vectors of the form $(a, b, c)$, where $b = a + c + 1$</div>
+                        <div class="text-rose-800 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium">
+                            <strong>No</strong> — Does not contain $\mathbf{0}$ since $0 \neq 0 + 0 + 1$ ($0 \neq 1$).
+                        </div>
+                    </div>
+
+                    <!-- 7e -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <div class="font-semibold text-slate-900">e) All vectors of the form $(0, 0, 0)$</div>
+                        <div class="text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg text-xs sm:text-sm font-medium">
+                            <strong>Yes</strong> — The trivial <strong>zero subspace</strong> $\{\mathbf{0}\}$.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Practice (7a – 7e)</span>
+                    <span>Slide 12 of 13</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 13: Practice Problems (Items 8 - 9) -->
+            <section class="slide-container flex-col justify-between bg-white rounded-2xl shadow-lg border border-slate-200 p-6 sm:p-10 min-h-[550px]" data-title="Practice Problems (Items 8 – 9)">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Practice Exercises (8 – 9)</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+                        Tell whether each of the following is a vector subspace or not, with full proof:
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 my-4">
+                    <!-- Item 8 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-slate-900">
+                                8. Is $V = \left\{ \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \right\}$ a subspace of $\mathbb{R}^3$?
+                            </p>
+                            <p class="text-slate-700">Verify all three subspace axioms for $V = \{\mathbf{0}\}$:</p>
+                            <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-xs sm:text-sm">
+                                <div><strong>1. Zero vector:</strong> $\mathbf{0} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \in V$.</div>
+                                <div><strong>2. Addition:</strong> $\mathbf{0} + \mathbf{0} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} + \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \in V$.</div>
+                                <div><strong>3. Scalar mult.:</strong> $r\mathbf{0} = r\begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix} \in V$ for all $r \in \mathbb{R}$.</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="conclusion-box text-sm sm:text-base">Yes — Zero subspace of $\mathbb{R}^3$</div>
+                        </div>
+                    </div>
+
+                    <!-- Item 9 -->
+                    <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2.5 text-sm sm:text-base">
+                            <p class="font-bold text-slate-900">
+                                9. Is $S = \left\{ \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} \in \mathbb{R}^2 \,\middle|\, x_1 \ge 0,\; x_2 \ge 0 \right\}$ a subspace of $\mathbb{R}^2$?
+                            </p>
+                            <p class="text-slate-700">Check closure under scalar multiplication ($S_3$) using a negative scalar counterexample:</p>
+                            <div class="bg-white p-3.5 rounded-lg border border-rose-200 space-y-1.5 text-xs sm:text-sm">
+                                <div>• Pick $\mathbf{x} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \in S$ (since $1 \ge 0$ and $2 \ge 0$).</div>
+                                <div>• Pick scalar $r = -1 \in \mathbb{R}$.</div>
+                                <div class="text-rose-800 font-semibold">• Then $r\mathbf{x} = -1\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} -1 \\ -2 \end{bmatrix} \notin S$ (since $-1 < 0$).</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="conclusion-box-no text-sm sm:text-base">No — Not closed under negative scalar multiplication</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400">
+                    <span>3.3 Subspaces and Vector Spaces — Practice (8 – 9)</span>
+                    <span>Slide 13 of 13</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Bottom Slide Navigation Bar -->
+    <footer id="bottom-controls" class="bg-white border-t border-slate-200 px-4 sm:px-8 py-3 flex items-center justify-between sticky bottom-0 z-30">
+        <button id="prev-btn" onclick="changeSlide(-1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            <span>Previous</span>
+        </button>
+
+        <!-- Progress Indicator -->
+        <div class="flex flex-col items-center gap-1.5 w-1/2 max-w-xs">
+            <div class="text-xs font-semibold text-slate-600" id="slide-counter">Slide 1 / 13</div>
+            <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-blue-900 h-full transition-all duration-300" style="width: 7.69%"></div>
+            </div>
+        </div>
+
+        <button id="next-btn" onclick="changeSlide(1)" class="px-4 py-2 rounded-xl font-semibold text-sm bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-sm">
+            <span>Next</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </button>
+    </footer>
+
+    <!-- Slide Overview / Jump Modal -->
+    <div id="overview-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-lg text-slate-900">Jump to Slide</h3>
+                <button onclick="toggleOverview()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="overview-grid" class="p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-container');
+        const totalSlides = slides.length;
+
+        // Render KaTeX math expressions cleanly on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false}
+                    ],
+                    throwOnError: false
+                });
+            }
+            buildOverviewGrid();
+            updateUI();
+        });
+
+        function showSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            updateUI();
+        }
+
+        function changeSlide(step) {
+            showSlide(currentSlide + step);
+        }
+
+        function updateUI() {
+            document.getElementById('slide-counter').textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+            document.getElementById('prev-btn').disabled = currentSlide === 0;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides - 1;
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Highlight active item in overview modal
+            document.querySelectorAll('.overview-item').forEach((btn, i) => {
+                if (i === currentSlide) {
+                    btn.classList.add('border-blue-900', 'bg-blue-50', 'text-blue-950');
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                } else {
+                    btn.classList.remove('border-blue-900', 'bg-blue-50', 'text-blue-950');
+                    btn.classList.add('border-slate-200', 'bg-white');
+                }
+            });
+        }
+
+        function buildOverviewGrid() {
+            const grid = document.getElementById('overview-grid');
+            grid.innerHTML = '';
+            slides.forEach((slide, idx) => {
+                const title = slide.getAttribute('data-title') || `Slide ${idx + 1}`;
+                const btn = document.createElement('button');
+                btn.className = 'overview-item text-left p-3.5 rounded-xl border border-slate-200 bg-white hover:border-blue-600 transition flex items-start gap-3';
+                btn.innerHTML = `
+                    <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">${idx + 1}</span>
+                    <span class="text-sm font-semibold leading-snug">${title}</span>
+                `;
+                btn.onclick = () => {
+                    showSlide(idx);
+                    toggleOverview();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleOverview() {
+            const modal = document.getElementById('overview-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // Keyboard navigation (Left/Right Arrows, Escape for modal)
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('overview-modal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'Escape') toggleOverview();
+                return;
+            }
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < totalSlides - 1) changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
